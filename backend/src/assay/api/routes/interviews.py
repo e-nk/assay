@@ -1,9 +1,21 @@
 import uuid
 
 from fastapi import APIRouter, status
+from fastapi.responses import StreamingResponse
 
-from assay.api.deps import InterviewGraphDep, InvitedInterviewDep, SessionDep
-from assay.api.schemas.interviews import CandidateInterviewView, InterviewInvite, InterviewRead
+from assay.api.deps import (
+    InterviewGraphDep,
+    InvitedInterviewDep,
+    SessionDep,
+    SessionFactoryDep,
+)
+from assay.api.schemas.interviews import (
+    AnswerRequest,
+    CandidateInterviewView,
+    InterviewInvite,
+    InterviewRead,
+)
+from assay.api.sse import sse
 from assay.db.models import Interview, InterviewStatus
 from assay.services import interviews as interviews_service
 
@@ -55,3 +67,19 @@ async def start(
 ) -> CandidateInterviewView:
     question = await interviews_service.start_interview(session, graph, interview)
     return CandidateInterviewView(status=interview.status, question=question)
+
+
+@candidate_router.post("/answer")
+async def answer(
+    body: AnswerRequest,
+    interview: InvitedInterviewDep,
+    graph: InterviewGraphDep,
+    session_factory: SessionFactoryDep,
+) -> StreamingResponse:
+    await interviews_service.check_answerable(graph, interview, body.question_number)
+    events = interviews_service.answer_events(session_factory, graph, interview.id, body.answer)
+    return StreamingResponse(
+        sse(events),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

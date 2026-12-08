@@ -26,7 +26,11 @@ async def assess_answer(
     if len(answer.strip()) < MIN_ANSWER_CHARS:
         return _empty("No substantive answer.")
 
-    model = get_agent_model().with_structured_output(AnswerAssessment, include_raw=True)
+    model = (
+        get_agent_model()
+        .with_structured_output(AnswerAssessment, include_raw=True)
+        .with_retry(stop_after_attempt=3)
+    )
     last_output: dict[str, Any] | None = None
     last_error: str | None = None
 

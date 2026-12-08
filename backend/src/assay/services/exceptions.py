@@ -44,3 +44,7 @@ class InterviewNotFound(NotFound):
 
 class InterviewClosed(Conflict):
     pass
+
+
+class NoPendingQuestion(Conflict):
+    pass

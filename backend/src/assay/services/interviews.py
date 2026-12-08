@@ -1,10 +1,14 @@
 import hashlib
+import logging
 import secrets
 import uuid
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import Command
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,7 +22,12 @@ from assay.db.models import (
     ScreeningStatus,
 )
 from assay.services.candidates import get_candidate
-from assay.services.exceptions import InterviewClosed, InterviewNotFound, InvalidInvite
+from assay.services.exceptions import (
+    InterviewClosed,
+    InterviewNotFound,
+    InvalidInvite,
+    NoPendingQuestion,
+)
 from assay.services.screenings import approved_rubric
 
 INVITE_LIFETIME = timedelta(days=7)
@@ -140,3 +149,79 @@ async def start_interview(
         raise InterviewClosed(f"This interview is {interview.status}.")
 
     return await pending_question(graph, interview)
+
+
+logger = logging.getLogger(__name__)
+
+SessionFactory = Callable[[], AbstractAsyncContextManager[AsyncSession]]
+
+PROGRESS_LABELS = {
+    "ask": "Answer received",
+    "assess": "Answer reviewed",
+    "choose_question": "Next question chosen",
+    "finish": "Interview finished",
+}
+
+
+async def check_answerable(
+    graph: CompiledStateGraph, interview: Interview, question_number: int
+) -> None:
+    """Refuse an answer before streaming starts, while we can still send a 409."""
+    if interview.status == InterviewStatus.INVITED:
+        raise NoPendingQuestion("Start the interview first.")
+    if interview.status != InterviewStatus.IN_PROGRESS:
+        raise InterviewClosed(f"This interview is {interview.status}.")
+    pending = await pending_question(graph, interview)
+    if pending is None:
+        raise NoPendingQuestion("There is no question waiting for an answer.")
+    if pending["number"] != question_number:
+        raise NoPendingQuestion("This question was already answered.")
+
+
+async def _complete(session: AsyncSession, interview_id: uuid.UUID, values: dict) -> None:
+    interview = await session.get(Interview, interview_id)
+    interview.turns = values.get("turns", [])
+    interview.summary = values.get("summary")
+    interview.status = InterviewStatus.COMPLETED
+    interview.completed_at = datetime.now(UTC)
+    await session.commit()
+
+
+async def _fail(session: AsyncSession, interview_id: uuid.UUID) -> None:
+    interview = await session.get(Interview, interview_id)
+    interview.status = InterviewStatus.FAILED
+    await session.commit()
+
+
+async def answer_events(
+    session_factory: SessionFactory,
+    graph: CompiledStateGraph,
+    interview_id: uuid.UUID,
+    answer: str,
+) -> AsyncIterator[dict[str, Any]]:
+    """Resume the interview with an answer, yielding events as the graph moves."""
+    config = thread(interview_id)
+    try:
+        async for chunk in graph.astream(Command(resume=answer), config, stream_mode="updates"):
+            for node, update in chunk.items():
+                if node == "__interrupt__":
+                    yield {"event": "question", "data": update[0].value}
+                elif node in PROGRESS_LABELS:
+                    yield {"event": "progress", "data": {"step": PROGRESS_LABELS[node]}}
+
+        snapshot = await graph.aget_state(config)
+        if not snapshot.next:
+            async with session_factory() as session:
+                await _complete(session, interview_id, snapshot.values)
+            yield {
+                "event": "completed",
+                "data": {"message": "Thank you. Your interview is complete."},
+            }
+    except Exception:
+        logger.exception("Interview %s failed while answering", interview_id)
+        async with session_factory() as session:
+            await _fail(session, interview_id)
+        yield {
+            "event": "error",
+            "data": {"message": "Something went wrong. Please contact the team."},
+        }

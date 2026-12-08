@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 import pytest
 from alembic import command
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.pool import NullPool
 
 from assay.agents.rubric import graph as rubric_graph
-from assay.api.deps import get_rubric_graph
+from assay.api.deps import get_rubric_graph, get_session_factory
 from assay.core.config import get_settings
 from assay.db.session import get_session
 from assay.main import create_app
@@ -69,7 +70,12 @@ def app(db_session: AsyncSession) -> FastAPI:
     async def override_get_session() -> AsyncIterator[AsyncSession]:
         yield db_session
 
+    @asynccontextmanager
+    async def test_session_factory() -> AsyncIterator[AsyncSession]:
+        yield db_session
+
     app.dependency_overrides[get_session] = override_get_session
+    app.dependency_overrides[get_session_factory] = lambda: test_session_factory
     return app
 
 

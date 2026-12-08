@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -6,7 +8,7 @@ from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from assay.db.models import Interview
-from assay.db.session import get_session
+from assay.db.session import SessionLocal, get_session
 from assay.services import interviews as interviews_service
 from assay.services.exceptions import InvalidInvite
 
@@ -49,3 +51,12 @@ async def get_invited_interview(
 
 InterviewGraphDep = Annotated[CompiledStateGraph, Depends(get_interview_graph)]
 InvitedInterviewDep = Annotated[Interview, Depends(get_invited_interview)]
+
+SessionFactory = Callable[[], AbstractAsyncContextManager[AsyncSession]]
+
+
+def get_session_factory() -> SessionFactory:
+    return SessionLocal
+
+
+SessionFactoryDep = Annotated[SessionFactory, Depends(get_session_factory)]

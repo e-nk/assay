@@ -1,4 +1,5 @@
 import hashlib
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -144,3 +145,110 @@ async def test_reviewer_can_read_the_interview(client, setup):
     assert response.status_code == 200
     assert response.json()["status"] == "invited"
     assert "invite_token" not in response.json()
+
+
+def parse_sse(text: str) -> list[tuple[str, dict]]:
+    events = []
+    for block in text.strip().split("\n\n"):
+        lines = dict(line.split(": ", 1) for line in block.splitlines())
+        events.append((lines["event"], json.loads(lines["data"])))
+    return events
+
+
+async def start(client, role, candidate) -> tuple[str, str]:
+    created = await invite(client, role, candidate)
+    token = created["invite_token"]
+    await client.post("/api/candidate/interview/start", headers=auth(token))
+    return token, created["id"]
+
+
+async def answer(
+    client, token, number: int, text: str = "A detailed answer with substance."
+) -> list:
+    response = await client.post(
+        "/api/candidate/interview/answer",
+        headers=auth(token),
+        json={"question_number": number, "answer": text},
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/event-stream")
+    return parse_sse(response.text)
+
+
+async def test_answer_streams_progress_then_the_next_question(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token, _ = await start(client, role, candidate)
+
+    events = await answer(client, token, number=1)
+
+    assert [e for e, _ in events] == ["progress", "progress", "progress", "question"]
+    assert [d["step"] for e, d in events if e == "progress"] == [
+        "Answer received",
+        "Answer reviewed",
+        "Next question chosen",
+    ]
+    assert events[-1][1]["number"] == 2
+
+
+async def test_full_interview_saves_the_transcript(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token, interview_id = await start(client, role, candidate)
+
+    for number in range(1, 7):
+        events = await answer(client, token, number)
+
+    assert events[-1] == ("completed", {"message": "Thank you. Your interview is complete."})
+    view = (await client.get("/api/candidate/interview", headers=auth(token))).json()
+    assert view == {"status": "completed", "question": None}
+
+    record = (
+        await client.get(
+            f"/api/roles/{role.id}/candidates/{candidate.id}/interviews/{interview_id}"
+        )
+    ).json()
+    assert record["status"] == "completed"
+    assert len(record["turns"]) == 6
+    assert record["summary"]["overall"] == 4.0
+    assert record["completed_at"] is not None
+
+
+async def test_stale_answer_is_refused(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token, _ = await start(client, role, candidate)
+    await answer(client, token, number=1)
+
+    response = await client.post(
+        "/api/candidate/interview/answer",
+        headers=auth(token),
+        json={"question_number": 1, "answer": "Answering question one again from another tab."},
+    )
+
+    assert response.status_code == 409
+    assert "already answered" in response.json()["detail"]
+
+
+async def test_cannot_answer_before_starting(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token = (await invite(client, role, candidate))["invite_token"]
+
+    response = await client.post(
+        "/api/candidate/interview/answer",
+        headers=auth(token),
+        json={"question_number": 1, "answer": "An answer before the interview started."},
+    )
+
+    assert response.status_code == 409
+
+
+async def test_stream_never_contains_scores(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token, _ = await start(client, role, candidate)
+
+    response = await client.post(
+        "/api/candidate/interview/answer",
+        headers=auth(token),
+        json={"question_number": 1, "answer": "A detailed answer with substance."},
+    )
+
+    for word in ("score", "signals", "red_flags", "note"):
+        assert word not in response.text

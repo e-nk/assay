@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from assay.db.models import InterviewStatus
 
@@ -45,3 +45,8 @@ class CandidateInterviewView(BaseModel):
 
     status: InterviewStatus
     question: CandidateQuestion | None
+
+
+class AnswerRequest(BaseModel):
+    question_number: int = Field(ge=1)
+    answer: str = Field(min_length=1, max_length=5_000)
