@@ -9,14 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from assay.db.models import Role, RoleStatus, Rubric, RubricStatus
-
-
-class RoleNotFound(Exception):
-    pass
-
-
-class InvalidRoleState(Exception):
-    pass
+from assay.services.exceptions import InvalidRoleState, RoleNotFound
 
 
 def _thread(role_id: uuid.UUID) -> dict[str, Any]:

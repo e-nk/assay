@@ -5,6 +5,7 @@ from sqlalchemy import String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from assay.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
+from assay.db.models.candidate import Candidate
 
 if TYPE_CHECKING:
     from assay.db.models.rubric import Rubric
@@ -28,4 +29,8 @@ class Role(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     rubrics: Mapped[list["Rubric"]] = relationship(
         back_populates="role", lazy="raise", order_by="Rubric.version"
+    )
+
+    candidates: Mapped[list["Candidate"]] = relationship(
+        back_populates="role", lazy="raise", order_by="Candidate.created_at"
     )
