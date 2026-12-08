@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     database_url: PostgresDsn
     test_database_url: PostgresDsn | None = None
     anthropic_api_key: SecretStr | None = None
-    agent_model: str = "claude-sonnet-5-5"
+    agent_model: str = "claude-haiku-5-5"
+    agent_provider: str = "anthropic"
 
 
 @lru_cache
