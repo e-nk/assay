@@ -6,6 +6,7 @@ from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from assay.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
+from assay.db.models.screening import Screening
 
 if TYPE_CHECKING:
     from assay.db.models.role import Role
@@ -32,3 +33,6 @@ class Candidate(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
 
     role: Mapped["Role"] = relationship(back_populates="candidates", lazy="raise")
+    screenings: Mapped[list["Screening"]] = relationship(
+        back_populates="candidate", lazy="raise", order_by="Screening.created_at"
+    )

@@ -16,3 +16,15 @@ class InvalidRoleState(Conflict):
 
 class CandidateNotFound(NotFound):
     pass
+
+
+class NoApprovedRubric(Conflict):
+    pass
+
+
+class ScreeningInProgress(Conflict):
+    pass
+
+
+class ScreeningNotFound(NotFound):
+    pass

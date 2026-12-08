@@ -1,0 +1,115 @@
+import uuid
+
+from langgraph.graph.state import CompiledStateGraph
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from assay.core.config import get_settings
+from assay.db.models import (
+    Candidate,
+    CandidateStatus,
+    Recommendation,
+    Rubric,
+    RubricStatus,
+    Screening,
+    ScreeningScore,
+    ScreeningStatus,
+)
+from assay.services.candidates import get_candidate
+from assay.services.exceptions import NoApprovedRubric, ScreeningInProgress, ScreeningNotFound
+
+
+async def _approved_rubric(session: AsyncSession, role_id: uuid.UUID) -> Rubric:
+    rubric = await session.scalar(
+        select(Rubric)
+        .where(Rubric.role_id == role_id, Rubric.status == RubricStatus.APPROVED)
+        .order_by(Rubric.version.desc())
+        .limit(1)
+    )
+    if rubric is None:
+        raise NoApprovedRubric(f"Role {role_id} has no approved rubric yet.")
+    return rubric
+
+
+async def get_screening(
+    session: AsyncSession, role_id: uuid.UUID, candidate_id: uuid.UUID, screening_id: uuid.UUID
+) -> Screening:
+    screening = await session.scalar(
+        select(Screening)
+        .join(Screening.candidate)
+        .where(
+            Screening.id == screening_id,
+            Screening.candidate_id == candidate_id,
+            Candidate.role_id == role_id,
+        )
+        .options(selectinload(Screening.scores))
+    )
+    if screening is None:
+        raise ScreeningNotFound(f"Screening {screening_id} not found")
+    return screening
+
+
+async def list_screenings(
+    session: AsyncSession, role_id: uuid.UUID, candidate_id: uuid.UUID
+) -> list[Screening]:
+    await get_candidate(session, role_id, candidate_id)
+    result = await session.scalars(
+        select(Screening)
+        .where(Screening.candidate_id == candidate_id)
+        .order_by(Screening.created_at)
+        .options(selectinload(Screening.scores))
+    )
+    return list(result)
+
+
+async def screen_candidate(
+    session: AsyncSession,
+    graph: CompiledStateGraph,
+    role_id: uuid.UUID,
+    candidate_id: uuid.UUID,
+) -> Screening:
+    candidate = await get_candidate(session, role_id, candidate_id)
+    if candidate.status == CandidateStatus.SCREENING:
+        raise ScreeningInProgress(f"Candidate {candidate_id} is already being screened.")
+    rubric = await _approved_rubric(session, role_id)
+
+    screening = Screening(
+        candidate_id=candidate.id, rubric_id=rubric.id, model=get_settings().agent_model
+    )
+    candidate.status = CandidateStatus.SCREENING
+    session.add(screening)
+    await session.commit()
+
+    try:
+        result = await graph.ainvoke({"rubric": rubric.content, "cv_text": candidate.cv_text})
+    except Exception as exc:
+        screening.status = ScreeningStatus.FAILED
+        screening.error = str(exc)[:2000]
+        candidate.status = CandidateStatus.SCREENING_FAILED
+        await session.commit()
+        raise
+
+    session.add_all(
+        ScreeningScore(
+            screening_id=screening.id,
+            criterion_id=s["criterion_id"],
+            score=s["score"],
+            evidence=s["evidence"],
+            reasoning=s["reasoning"],
+            attempts=s["attempts"],
+            error=s.get("error"),
+        )
+        for s in result["scores"]
+    )
+
+    if result["failed_criteria"]:
+        screening.status = ScreeningStatus.INCOMPLETE
+    else:
+        screening.status = ScreeningStatus.COMPLETED
+        screening.overall_score = result["overall_score"]
+        screening.recommendation = Recommendation(result["recommendation"])
+    candidate.status = CandidateStatus.SCREENED
+    await session.commit()
+
+    return await get_screening(session, role_id, candidate_id, screening.id)

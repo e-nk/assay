@@ -2,5 +2,22 @@
 from assay.db.models.candidate import Candidate, CandidateStatus
 from assay.db.models.role import Role, RoleStatus
 from assay.db.models.rubric import Rubric, RubricStatus
+from assay.db.models.screening import (
+    Recommendation,
+    Screening,
+    ScreeningScore,
+    ScreeningStatus,
+)
 
-__all__ = ["Candidate", "CandidateStatus", "Role", "RoleStatus", "Rubric", "RubricStatus"]
+__all__ = [
+    "Candidate",
+    "CandidateStatus",
+    "Recommendation",
+    "Role",
+    "RoleStatus",
+    "Rubric",
+    "RubricStatus",
+    "Screening",
+    "ScreeningScore",
+    "ScreeningStatus",
+]
