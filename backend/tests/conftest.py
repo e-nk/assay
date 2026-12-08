@@ -3,10 +3,14 @@ from collections.abc import AsyncIterator
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from assay.agents.rubric import graph as rubric_graph
+from assay.api.deps import get_rubric_graph
 from assay.core.config import get_settings
 from assay.db.session import get_session
 from assay.main import create_app
@@ -15,6 +19,9 @@ settings = get_settings()
 if settings.test_database_url is None:
     raise RuntimeError("TEST_DATABASE_URL must be set to run tests")
 TEST_DATABASE_URL = str(settings.test_database_url)
+
+
+# --- Database -----------------------------------------------------------------
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -50,16 +57,45 @@ async def db_session(engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
             await transaction.rollback()
 
 
+# --- App and HTTP client --------------------------------------------------------
+
+
 @pytest.fixture
-async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
-    """An HTTP client for the app, wired to the test session."""
+def app(db_session: AsyncSession) -> FastAPI:
     app = create_app()
 
     async def override_get_session() -> AsyncIterator[AsyncSession]:
         yield db_session
 
     app.dependency_overrides[get_session] = override_get_session
+    return app
 
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as ac:
         yield ac
+
+
+# --- Agents ---------------------------------------------------------------------
+
+FAKE_RUBRIC = {
+    "role_title": "Backend Engineer",
+    "seniority": "senior",
+    "summary": "APIs and databases.",
+    "criteria": [],
+}
+
+
+@pytest.fixture
+def fake_rubric_graph(monkeypatch: pytest.MonkeyPatch, app: FastAPI):
+    """A real rubric graph whose draft node returns a fixed rubric. No model calls."""
+
+    def fake_draft(state):
+        return {"rubric": FAKE_RUBRIC, "draft_ok": True, "attempts": 1}
+
+    monkeypatch.setattr(rubric_graph, "draft", fake_draft)
+    graph = rubric_graph.build_rubric_graph(checkpointer=InMemorySaver())
+    app.dependency_overrides[get_rubric_graph] = lambda: graph
+    return graph

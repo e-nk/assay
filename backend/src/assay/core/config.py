@@ -18,9 +18,15 @@ class Settings(BaseSettings):
 
     database_url: PostgresDsn
     test_database_url: PostgresDsn | None = None
+
     anthropic_api_key: SecretStr | None = None
-    agent_model: str = "claude-haiku-5-5"
     agent_provider: str = "anthropic"
+    agent_model: str = "claude-haiku-5-5"
+
+    @property
+    def checkpoint_database_url(self) -> str:
+        """Same database, in the plain form psycopg expects."""
+        return str(self.database_url).replace("postgresql+asyncpg://", "postgresql://")
 
 
 @lru_cache

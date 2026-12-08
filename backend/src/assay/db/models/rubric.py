@@ -23,9 +23,7 @@ class Rubric(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "rubrics"
     __table_args__ = (UniqueConstraint("role_id", "version"),)
 
-    role_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("roles.id", ondelete="CASCADE"), index=True
-    )
+    role_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("roles.id", ondelete="CASCADE"))
     version: Mapped[int]
     content: Mapped[dict[str, Any]] = mapped_column(JSONB)
     status: Mapped[RubricStatus] = mapped_column(

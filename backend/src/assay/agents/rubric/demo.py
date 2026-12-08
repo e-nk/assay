@@ -3,6 +3,7 @@
 Run from backend/:  uv run python -m assay.agents.rubric.demo
 """
 
+import asyncio
 import uuid
 from typing import Any
 
@@ -31,20 +32,22 @@ def print_rubric(rubric: dict[str, Any]) -> None:
             print(f"        - {line}")
 
 
-def main() -> None:
+async def main() -> None:
     graph = build_rubric_graph(checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": str(uuid.uuid4())}}
 
-    result = graph.invoke({"role_spec": ROLE_SPEC}, config)
+    result = await graph.ainvoke({"role_spec": ROLE_SPEC}, config)
 
     while "__interrupt__" in result:
         print_rubric(result["__interrupt__"][0].value["rubric"])
-        answer = input("\nApprove? Type 'y', or type feedback to revise: ").strip()
+        answer = (
+            await asyncio.to_thread(input, "\nApprove? Type 'y', or type feedback to revise: ")
+        ).strip()
         if answer.lower() in {"y", "yes"}:
             decision = {"action": "approve"}
         else:
             decision = {"action": "revise", "feedback": answer}
-        result = graph.invoke(Command(resume=decision), config)
+        result = await graph.ainvoke(Command(resume=decision), config)
 
     print(f"\nStatus: {result.get('status')}")
     if result.get("status") == "failed":
@@ -52,4 +55,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())

@@ -25,7 +25,7 @@ class RubricState(TypedDict, total=False):
 # --- Nodes -------------------------------------------------------------------
 
 
-def draft(state: RubricState) -> dict[str, Any]:
+async def draft(state: RubricState) -> dict[str, Any]:
     model = get_agent_model().with_structured_output(Rubric, include_raw=True)
     messages = build_draft_messages(
         role_spec=state["role_spec"],
@@ -34,7 +34,7 @@ def draft(state: RubricState) -> dict[str, Any]:
         last_output=state.get("last_output"),
         last_error=state.get("last_error"),
     )
-    result = model.invoke(messages)
+    result = await model.invoke(messages)
     raw = result["raw"]
     attempts = state.get("attempts", 0) + 1
     truncated = raw.response_metadata.get("stop_reason") == "max_tokens"
