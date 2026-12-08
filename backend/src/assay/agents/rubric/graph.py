@@ -34,7 +34,7 @@ async def draft(state: RubricState) -> dict[str, Any]:
         last_output=state.get("last_output"),
         last_error=state.get("last_error"),
     )
-    result = await model.invoke(messages)
+    result = await model.ainvoke(messages)
     raw = result["raw"]
     attempts = state.get("attempts", 0) + 1
     truncated = raw.response_metadata.get("stop_reason") == "max_tokens"
