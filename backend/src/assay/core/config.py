@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import PostgresDsn
+from pydantic import PostgresDsn, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,6 +18,8 @@ class Settings(BaseSettings):
 
     database_url: PostgresDsn
     test_database_url: PostgresDsn | None = None
+    anthropic_api_key: SecretStr | None = None
+    agent_model: str = "claude-sonnet-5-5"
 
 
 @lru_cache
