@@ -2,21 +2,22 @@ import uuid
 
 from fastapi import APIRouter, status
 
-from assay.api.deps import ScreeningGraphDep, SessionDep
-from assay.api.schemas.screenings import ScreeningRead
+from assay.api.deps import SessionDep
+from assay.api.schemas.screenings import ScreeningQueued, ScreeningRead
 from assay.db.models import Screening
 from assay.services import screenings as screenings_service
 
 router = APIRouter(
     prefix="/roles/{role_id}/candidates/{candidate_id}/screenings", tags=["screenings"]
 )
+role_router = APIRouter(prefix="/roles/{role_id}/screenings", tags=["screenings"])
 
 
-@router.post("", response_model=ScreeningRead, status_code=status.HTTP_201_CREATED)
-async def screen_candidate(
-    role_id: uuid.UUID, candidate_id: uuid.UUID, session: SessionDep, graph: ScreeningGraphDep
+@router.post("", response_model=ScreeningQueued, status_code=status.HTTP_202_ACCEPTED)
+async def queue_screening(
+    role_id: uuid.UUID, candidate_id: uuid.UUID, session: SessionDep
 ) -> Screening:
-    return await screenings_service.screen_candidate(session, graph, role_id, candidate_id)
+    return await screenings_service.queue_screening(session, role_id, candidate_id)
 
 
 @router.get("", response_model=list[ScreeningRead])
@@ -31,3 +32,8 @@ async def read_screening(
     role_id: uuid.UUID, candidate_id: uuid.UUID, screening_id: uuid.UUID, session: SessionDep
 ) -> Screening:
     return await screenings_service.get_screening(session, role_id, candidate_id, screening_id)
+
+
+@role_router.post("", response_model=list[ScreeningQueued], status_code=status.HTTP_202_ACCEPTED)
+async def queue_role_screenings(role_id: uuid.UUID, session: SessionDep) -> list[Screening]:
+    return await screenings_service.queue_role_screenings(session, role_id)

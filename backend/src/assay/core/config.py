@@ -24,8 +24,8 @@ class Settings(BaseSettings):
     agent_model: str = "claude-haiku-5-5"
 
     @property
-    def checkpoint_database_url(self) -> str:
-        """Same database, in the plain form psycopg expects."""
+    def psycopg_database_url(self) -> str:
+        """Same database, in the plain form psycopg expects (LangGraph, Procrastinate)."""
         return str(self.database_url).replace("postgresql+asyncpg://", "postgresql://")
 
 

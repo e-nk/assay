@@ -5,22 +5,22 @@ from fastapi import FastAPI
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from assay.agents.rubric.graph import build_rubric_graph
-from assay.agents.screener.graph import build_screening_graph
 from assay.api.errors import register_exception_handlers
 from assay.api.router import api_router
 from assay.core.config import get_settings
 from assay.db.session import engine
+from assay.worker.app import app as worker_app
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
-    async with AsyncPostgresSaver.from_conn_string(
-        settings.checkpoint_database_url
-    ) as checkpointer:
+    async with (
+        AsyncPostgresSaver.from_conn_string(settings.psycopg_database_url) as checkpointer,
+        worker_app.open_async(),
+    ):
         await checkpointer.setup()
         app.state.rubric_graph = build_rubric_graph(checkpointer=checkpointer)
-        app.state.screening_graph = build_screening_graph()
         yield
     await engine.dispose()
 

@@ -6,6 +6,7 @@ from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from langgraph.checkpoint.memory import InMemorySaver
+from procrastinate import testing
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -14,6 +15,7 @@ from assay.api.deps import get_rubric_graph
 from assay.core.config import get_settings
 from assay.db.session import get_session
 from assay.main import create_app
+from assay.worker.app import app as worker_app
 
 settings = get_settings()
 if settings.test_database_url is None:
@@ -99,3 +101,11 @@ def fake_rubric_graph(monkeypatch: pytest.MonkeyPatch, app: FastAPI):
     graph = rubric_graph.build_rubric_graph(checkpointer=InMemorySaver())
     app.dependency_overrides[get_rubric_graph] = lambda: graph
     return graph
+
+
+@pytest.fixture(autouse=True)
+def in_memory_jobs():
+    """Swap the real Postgres queue for an in-memory one in every test."""
+    connector = testing.InMemoryConnector()
+    with worker_app.replace_connector(connector):
+        yield connector

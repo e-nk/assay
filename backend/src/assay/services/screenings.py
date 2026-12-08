@@ -10,6 +10,7 @@ from assay.db.models import (
     Candidate,
     CandidateStatus,
     Recommendation,
+    Role,
     Rubric,
     RubricStatus,
     Screening,
@@ -17,10 +18,24 @@ from assay.db.models import (
     ScreeningStatus,
 )
 from assay.services.candidates import get_candidate
-from assay.services.exceptions import NoApprovedRubric, ScreeningInProgress, ScreeningNotFound
+from assay.services.exceptions import (
+    NoApprovedRubric,
+    RoleNotFound,
+    ScreeningInProgress,
+    ScreeningNotFound,
+)
+from assay.worker.app import app as worker_app
+
+SCREEN_TASK = "screen_candidate"
+DONE = (ScreeningStatus.COMPLETED, ScreeningStatus.INCOMPLETE)
+
+
+# --- Reading -------------------------------------------------------------------
 
 
 async def _approved_rubric(session: AsyncSession, role_id: uuid.UUID) -> Rubric:
+    if await session.get(Role, role_id) is None:
+        raise RoleNotFound(f"Role {role_id} not found")
     rubric = await session.scalar(
         select(Rubric)
         .where(Rubric.role_id == role_id, Rubric.status == RubricStatus.APPROVED)
@@ -63,22 +78,76 @@ async def list_screenings(
     return list(result)
 
 
-async def screen_candidate(
-    session: AsyncSession,
-    graph: CompiledStateGraph,
-    role_id: uuid.UUID,
-    candidate_id: uuid.UUID,
-) -> Screening:
-    candidate = await get_candidate(session, role_id, candidate_id)
-    if candidate.status == CandidateStatus.SCREENING:
-        raise ScreeningInProgress(f"Candidate {candidate_id} is already being screened.")
-    rubric = await _approved_rubric(session, role_id)
+# --- Queueing (API side) -------------------------------------------------------
 
+
+async def _queue(session: AsyncSession, candidate: Candidate, rubric: Rubric) -> Screening:
     screening = Screening(
         candidate_id=candidate.id, rubric_id=rubric.id, model=get_settings().agent_model
     )
     candidate.status = CandidateStatus.SCREENING
     session.add(screening)
+    await session.commit()
+
+    try:
+        await worker_app.configure_task(name=SCREEN_TASK).defer_async(
+            screening_id=str(screening.id)
+        )
+    except Exception as exc:
+        screening.status = ScreeningStatus.FAILED
+        screening.error = f"Could not queue job: {exc}"[:2000]
+        candidate.status = CandidateStatus.SCREENING_FAILED
+        await session.commit()
+        raise
+    return screening
+
+
+async def queue_screening(
+    session: AsyncSession, role_id: uuid.UUID, candidate_id: uuid.UUID
+) -> Screening:
+    candidate = await get_candidate(session, role_id, candidate_id)
+    if candidate.status == CandidateStatus.SCREENING:
+        raise ScreeningInProgress(f"Candidate {candidate_id} is already being screened.")
+    rubric = await _approved_rubric(session, role_id)
+    return await _queue(session, candidate, rubric)
+
+
+async def queue_role_screenings(session: AsyncSession, role_id: uuid.UUID) -> list[Screening]:
+    rubric = await _approved_rubric(session, role_id)
+    candidates = list(
+        await session.scalars(
+            select(Candidate)
+            .where(
+                Candidate.role_id == role_id,
+                Candidate.status.in_([CandidateStatus.NEW, CandidateStatus.SCREENING_FAILED]),
+            )
+            .order_by(Candidate.created_at)
+        )
+    )
+    return [await _queue(session, c, rubric) for c in candidates]
+
+
+# --- Running (worker side) -----------------------------------------------------
+
+
+async def run_screening(
+    session: AsyncSession, graph: CompiledStateGraph, screening_id: uuid.UUID
+) -> None:
+    screening = await session.scalar(
+        select(Screening)
+        .where(Screening.id == screening_id)
+        .options(selectinload(Screening.candidate))
+    )
+    if screening is None:
+        raise ScreeningNotFound(f"Screening {screening_id} not found")
+    if screening.status in DONE:
+        return  # already finished: running the job twice must not score twice
+
+    candidate = screening.candidate
+    rubric = await session.get(Rubric, screening.rubric_id)
+    screening.status = ScreeningStatus.RUNNING
+    screening.error = None
+    candidate.status = CandidateStatus.SCREENING
     await session.commit()
 
     try:
@@ -102,7 +171,6 @@ async def screen_candidate(
         )
         for s in result["scores"]
     )
-
     if result["failed_criteria"]:
         screening.status = ScreeningStatus.INCOMPLETE
     else:
@@ -111,5 +179,3 @@ async def screen_candidate(
         screening.recommendation = Recommendation(result["recommendation"])
     candidate.status = CandidateStatus.SCREENED
     await session.commit()
-
-    return await get_screening(session, role_id, candidate_id, screening.id)

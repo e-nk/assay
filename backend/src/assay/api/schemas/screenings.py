@@ -32,3 +32,12 @@ class ScreeningRead(BaseModel):
     error: str | None
     created_at: datetime
     scores: list[ScreeningScoreRead]
+
+
+class ScreeningQueued(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    candidate_id: uuid.UUID
+    status: ScreeningStatus
+    created_at: datetime

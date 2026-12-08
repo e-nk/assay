@@ -13,6 +13,7 @@ if TYPE_CHECKING:
 
 
 class ScreeningStatus(enum.StrEnum):
+    QUEUED = "queued"
     RUNNING = "running"
     COMPLETED = "completed"
     INCOMPLETE = "incomplete"
@@ -33,7 +34,7 @@ class Screening(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     rubric_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("rubrics.id"), index=True)
     status: Mapped[ScreeningStatus] = mapped_column(
-        str_enum(ScreeningStatus, "screening_status"), default=ScreeningStatus.RUNNING
+        str_enum(ScreeningStatus, "screening_status"), default=ScreeningStatus.QUEUED
     )
     overall_score: Mapped[float | None] = mapped_column(Float)
     recommendation: Mapped[Recommendation | None] = mapped_column(
