@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     agent_provider: str = "anthropic"
     agent_model: str = "claude-haiku-5-5"
+    voyage_api_key: SecretStr | None = None
+    embedding_model: str = "voyage-4-lite"
 
     @property
     def psycopg_database_url(self) -> str:
