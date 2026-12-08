@@ -28,3 +28,19 @@ class ScreeningInProgress(Conflict):
 
 class ScreeningNotFound(NotFound):
     pass
+
+
+class Unauthorized(Exception):
+    """No valid credentials. Maps to 401."""
+
+
+class InvalidInvite(Unauthorized):
+    pass
+
+
+class InterviewNotFound(NotFound):
+    pass
+
+
+class InterviewClosed(Conflict):
+    pass

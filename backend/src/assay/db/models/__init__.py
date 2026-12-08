@@ -1,5 +1,6 @@
 # Import every model module here so Alembic can see the tables.
 from assay.db.models.candidate import Candidate, CandidateStatus
+from assay.db.models.interview import Interview, InterviewStatus
 from assay.db.models.question import Question
 from assay.db.models.role import Role, RoleStatus
 from assay.db.models.rubric import Rubric, RubricStatus
@@ -22,4 +23,6 @@ __all__ = [
     "ScreeningScore",
     "ScreeningStatus",
     "Question",
+    "Interview",
+    "InterviewStatus",
 ]

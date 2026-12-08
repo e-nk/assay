@@ -33,7 +33,7 @@ DONE = (ScreeningStatus.COMPLETED, ScreeningStatus.INCOMPLETE)
 # --- Reading -------------------------------------------------------------------
 
 
-async def _approved_rubric(session: AsyncSession, role_id: uuid.UUID) -> Rubric:
+async def approved_rubric(session: AsyncSession, role_id: uuid.UUID) -> Rubric:
     if await session.get(Role, role_id) is None:
         raise RoleNotFound(f"Role {role_id} not found")
     rubric = await session.scalar(
@@ -108,12 +108,12 @@ async def queue_screening(
     candidate = await get_candidate(session, role_id, candidate_id)
     if candidate.status == CandidateStatus.SCREENING:
         raise ScreeningInProgress(f"Candidate {candidate_id} is already being screened.")
-    rubric = await _approved_rubric(session, role_id)
+    rubric = await approved_rubric(session, role_id)
     return await _queue(session, candidate, rubric)
 
 
 async def queue_role_screenings(session: AsyncSession, role_id: uuid.UUID) -> list[Screening]:
-    rubric = await _approved_rubric(session, role_id)
+    rubric = await approved_rubric(session, role_id)
     candidates = list(
         await session.scalars(
             select(Candidate)
