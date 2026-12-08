@@ -95,7 +95,7 @@ async def search_questions(
     difficulty: int | None = None,
     exclude_ids: Collection[uuid.UUID] = (),
     limit: int = 5,
-    mode: Mode = "hybrid",
+    mode: Mode = "vector",
 ) -> list[SearchHit]:
     filters = _filters(difficulty, exclude_ids)
     vector: list[Question] = []
