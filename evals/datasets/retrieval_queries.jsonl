@@ -1,0 +1,15 @@
+{"query": "Keeps live services healthy: responds to outages, restores service and learns from incidents.", "relevant_topics": ["production_operations", "observability"]}
+{"query": "Money is never created or lost: balances stay correct when many requests change them at once.", "relevant_topics": ["transactions", "data_modeling", "distributed_systems"]}
+{"query": "Builds HTTP endpoints other teams can rely on, including clear errors and safe retries.", "relevant_topics": ["api_design", "distributed_systems"]}
+{"query": "Makes slow pages fast by finding where the time actually goes.", "relevant_topics": ["performance", "databases", "caching"]}
+{"query": "Knows what is happening inside a system from its signals, before users complain.", "relevant_topics": ["observability", "production_operations"]}
+{"query": "Protects customer data and accounts from attackers.", "relevant_topics": ["security"]}
+{"query": "Background work that must happen exactly once, even when workers crash.", "relevant_topics": ["messaging", "distributed_systems"]}
+{"query": "Turns a vague business process into tables and relationships that stay consistent.", "relevant_topics": ["data_modeling", "databases"]}
+{"query": "Ships changes with confidence because the right checks run automatically.", "relevant_topics": ["testing"]}
+{"query": "Stands up environments reproducibly and controls who can access what in the cloud.", "relevant_topics": ["cloud_infrastructure", "security"]}
+{"query": "Designs a whole product's backend from scratch under real limits on time and money.", "relevant_topics": ["system_design"]}
+{"query": "Reduces load on the database by remembering answers, without serving stale data.", "relevant_topics": ["caching", "performance"]}
+{"query": "Writes queries and indexes that stay fast as tables grow to millions of rows.", "relevant_topics": ["databases", "performance"]}
+{"query": "Handles partner systems that time out, fail halfway or send the same request twice.", "relevant_topics": ["distributed_systems", "api_design", "messaging"]}
+{"query": "Chooses what to test and how, so the suite catches real bugs without being slow.", "relevant_topics": ["testing"]}
