@@ -41,9 +41,11 @@ class CandidateQuestion(BaseModel):
 
 
 class CandidateInterviewView(BaseModel):
-    """The candidate's view: status and the current question. No scores, ever."""
+    """The candidate's view: who it is for, its status and the current question. No scores, ever."""
 
     status: InterviewStatus
+    role_title: str
+    candidate_name: str
     question: CandidateQuestion | None
 
 

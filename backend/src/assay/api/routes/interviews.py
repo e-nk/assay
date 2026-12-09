@@ -1,7 +1,9 @@
 import uuid
+from typing import Any
 
 from fastapi import APIRouter, status
 from fastapi.responses import StreamingResponse
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from assay.api.deps import (
     InterviewGraphDep,
@@ -16,7 +18,7 @@ from assay.api.schemas.interviews import (
     InterviewRead,
 )
 from assay.api.sse import sse
-from assay.db.models import Interview, InterviewStatus
+from assay.db.models import Candidate, Interview, InterviewStatus, Role
 from assay.services import interviews as interviews_service
 
 reviewer_router = APIRouter(
@@ -58,14 +60,27 @@ async def read_interview(
 # --- Candidate: authenticated by invite token -----------------------------------------
 
 
+async def _view(
+    session: AsyncSession, interview: Interview, question: dict[str, Any] | None
+) -> CandidateInterviewView:
+    candidate = await session.get(Candidate, interview.candidate_id)
+    role = await session.get(Role, candidate.role_id)
+    return CandidateInterviewView(
+        status=interview.status,
+        role_title=role.title,
+        candidate_name=candidate.name,
+        question=question,
+    )
+
+
 @candidate_router.get("", response_model=CandidateInterviewView)
 async def current_question(
-    interview: InvitedInterviewDep, graph: InterviewGraphDep
+    interview: InvitedInterviewDep, session: SessionDep, graph: InterviewGraphDep
 ) -> CandidateInterviewView:
     question = None
     if interview.status == InterviewStatus.IN_PROGRESS:
         question = await interviews_service.pending_question(graph, interview)
-    return CandidateInterviewView(status=interview.status, question=question)
+    return await _view(session, interview, question)
 
 
 @candidate_router.post("/start", response_model=CandidateInterviewView)
@@ -73,7 +88,7 @@ async def start(
     interview: InvitedInterviewDep, session: SessionDep, graph: InterviewGraphDep
 ) -> CandidateInterviewView:
     question = await interviews_service.start_interview(session, graph, interview)
-    return CandidateInterviewView(status=interview.status, question=question)
+    return await _view(session, interview, question)
 
 
 @candidate_router.post("/answer")

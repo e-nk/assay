@@ -371,10 +371,14 @@ export interface components {
         };
         /**
          * CandidateInterviewView
-         * @description The candidate's view: status and the current question. No scores, ever.
+         * @description The candidate's view: who it is for, its status and the current question. No scores, ever.
          */
         CandidateInterviewView: {
             status: components["schemas"]["InterviewStatus"];
+            /** Role Title */
+            role_title: string;
+            /** Candidate Name */
+            candidate_name: string;
             question: components["schemas"]["CandidateQuestion"] | null;
         };
         /** CandidateQuestion */

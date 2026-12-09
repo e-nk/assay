@@ -1375,6 +1375,14 @@
           "status": {
             "$ref": "#/components/schemas/InterviewStatus"
           },
+          "role_title": {
+            "type": "string",
+            "title": "Role Title"
+          },
+          "candidate_name": {
+            "type": "string",
+            "title": "Candidate Name"
+          },
           "question": {
             "anyOf": [
               {
@@ -1389,10 +1397,12 @@
         "type": "object",
         "required": [
           "status",
+          "role_title",
+          "candidate_name",
           "question"
         ],
         "title": "CandidateInterviewView",
-        "description": "The candidate's view: status and the current question. No scores, ever."
+        "description": "The candidate's view: who it is for, its status and the current question. No scores, ever."
       },
       "CandidateQuestion": {
         "properties": {

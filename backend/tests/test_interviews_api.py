@@ -107,7 +107,18 @@ async def test_before_start_there_is_no_question(client, setup, fake_interview_g
 
     body = (await client.get("/api/candidate/interview", headers=auth(token))).json()
 
-    assert body == {"status": "invited", "question": None}
+    assert body["status"] == "invited"
+    assert body["question"] is None
+
+
+async def test_candidate_view_names_the_role_and_candidate(client, setup, fake_interview_graph):
+    role, candidate = setup
+    token = (await invite(client, role, candidate))["invite_token"]
+
+    body = (await client.get("/api/candidate/interview", headers=auth(token))).json()
+
+    assert body["role_title"] == "Backend Engineer"
+    assert body["candidate_name"] == "Amina Otieno"
 
 
 async def test_start_returns_first_question_and_is_idempotent(client, setup, fake_interview_graph):
@@ -199,7 +210,8 @@ async def test_full_interview_saves_the_transcript(client, setup, fake_interview
 
     assert events[-1] == ("completed", {"message": "Thank you. Your interview is complete."})
     view = (await client.get("/api/candidate/interview", headers=auth(token))).json()
-    assert view == {"status": "completed", "question": None}
+    assert view["status"] == "completed"
+    assert view["question"] is None
 
     record = (
         await client.get(
