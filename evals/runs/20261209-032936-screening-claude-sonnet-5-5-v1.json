@@ -1,0 +1,2482 @@
+{
+  "id": "20261209-032936-screening-claude-sonnet-5-5-v1",
+  "suite": "screening",
+  "dataset": "../evals/datasets/screening/fintech-backend",
+  "created_at": "2026-12-09T03:29:36.536291Z",
+  "git": {
+    "commit": "4e3e737",
+    "dirty": "True"
+  },
+  "config": {
+    "model": "claude-sonnet-5-5",
+    "provider": "anthropic",
+    "structured_output_method": "json_schema",
+    "prompt_version": "v1",
+    "prompt_sha": "6b86045da1d8",
+    "rubric_id": "a6b3894e-3d29-4f86-b3e9-650c1828689f",
+    "rubric_version": 1,
+    "concurrency": 3
+  },
+  "results": [
+    {
+      "cv_id": "cv-001",
+      "overall_score": 3.65,
+      "recommendation": "review",
+      "seconds": 4.79,
+      "tokens_in": 9537,
+      "tokens_out": 1360,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 4,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built the internal transfer-lookup API in FastAPI. Pydantic models validate requests, and JWT auth is wired in through dependencies. I designed and owned the GET /transfers/{id} and POST /transfers/search endpoints.",
+            "Built REST APIs in Flask and later moved a few of them to FastAPI for a logistics booking product.",
+            "Async notes API: personal FastAPI project to compare sync and async DB drivers under load."
+          ],
+          "reasoning": "The CV shows a FastAPI service with Pydantic request validation, JWT auth through dependencies, and named endpoints the candidate designed and owned, which matches two strong evidence items. Earlier Flask-to-FastAPI work and an async driver comparison add support. It falls short of a 5 because there is no detailed discussion of async trade-offs or profiling of a production service, and the FastAPI work is not described in depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Amounts are stored as integer minor units with a currency code. CHECK constraints reject negative balances, and transfer history is append-only, so corrections are new rows rather than updates.",
+            "Moved the debit path to SELECT ... FOR UPDATE with a consistent lock ordering by account id, which also removed the deadlocks we saw after the first fix.",
+            "Led several zero-downtime migrations on tables with over 300M rows: added nullable columns, backfilled in batches, built indexes with CREATE INDEX CONCURRENTLY"
+          ],
+          "reasoning": "The CV matches all three strong-evidence items with concrete detail: money schema design with integer minor units, constraints and append-only records; row-level locking that fixed a lost-update bug, backed by concurrency tests; and zero-downtime migrations on 300M+ row tables. Isolation-level choices (SERIALIZABLE with retry versus READ COMMITTED with row locks) add further depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 3,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Team uses Kafka and SQS. On-call rotation member.",
+            "Kafka, SQS, Stripe, Grafana, on-call, Git, pytest"
+          ],
+          "reasoning": "The CV names Kafka and SQS but only as team tooling and in the skills list. It gives no detail on workers, consumers, idempotency, retries, dead-letter handling, or scaling. The strong concurrency and transactional work concerns Postgres, not event-driven workers, so this earns the mention-only score.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 4,
+          "predicted": 3,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Fixed a lost-update bug where two concurrent transfers read the same balance. Moved the debit path to SELECT ... FOR UPDATE with a consistent lock ordering by account id, which also removed the deadlocks we saw after the first fix.",
+            "Team uses Kafka and SQS. On-call rotation member.",
+            "Led several zero-downtime migrations on tables with over 300M rows: added nullable columns, backfilled in batches, built indexes with CREATE INDEX CONCURRENTLY"
+          ],
+          "reasoning": "The CV shows real production work: a concurrency bug fixed with root cause and follow-up (consistent lock ordering, concurrency tests) and zero-downtime migrations on large tables. On-call membership is mentioned but there are no SLOs, alerts or observability work they shipped, and the bug is not framed as a formal incident. That supports 3, not 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 3,
+          "predicted": 4,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Own the Postgres schema for the balances and transfers service. Amounts are stored as integer minor units with a currency code.",
+            "transfer history is append-only, so corrections are new rows rather than updates.",
+            "Fixed a lost-update bug where two concurrent transfers read the same balance."
+          ],
+          "reasoning": "The CV shows hands-on work on a balances and transfers ledger-style service, with integer minor units, append-only history and concurrency-safe debits. This matches the ledger work in the strong evidence, though it does not explicitly describe double-entry or reconciliation. There is also no detail on provider integration (Stripe is only a skill listing) or the authorisation/settlement/chargeback lifecycle, so it falls short of a 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-002",
+      "overall_score": 2.95,
+      "recommendation": "decline",
+      "seconds": 4.76,
+      "tokens_in": 8762,
+      "tokens_out": 1096,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Python Developer, Brightlane Pay (2020 - present)",
+            "Python, FastAPI, PostgreSQL, SQL, Kafka, Docker, AWS, Git, REST, Linux",
+            "Fixed a wallet top-up bug where two simultaneous requests could both read the same balance."
+          ],
+          "reasoning": "FastAPI appears only in the skills list, and the Python Developer title is a weak signal on its own. The work described is production Python payments backend (webhooks, reconciliation, a concurrency fix), but it never names endpoints, service boundaries, validation, auth or async trade-offs. That makes it a 2 rather than a 3.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Fixed a wallet top-up bug where two simultaneous requests could both read the same balance. Moved the balance check and update into one transaction with SELECT ... FOR UPDATE on the account row.",
+            "Built the nightly reconciliation that matches settlement files against double-entry ledger postings and flags breaks for finance.",
+            "Personal expense splitter (side project): small web app for splitting household bills, with amounts stored as cents."
+          ],
+          "reasoning": "The wallet top-up fix shows row-level locking in a transaction to prevent a lost update, which matches the first strong evidence item directly. Double-entry ledger work and cents storage in a side project add partial schema-for-money signals. There is no mention of live-table migrations or isolation levels, and the locking evidence is a single example, so this is a 4 rather than a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Handled payment status webhooks, partial and full refunds, and voids before capture.",
+            "Python, FastAPI, PostgreSQL, SQL, Kafka, Docker, AWS, Git, REST, Linux"
+          ],
+          "reasoning": "Kafka appears only in the skills list, and the webhook handling is described without any retry, deduplication or ordering detail. The row-locking fix addresses concurrency in a database, not event-driven workers or idempotency. Evidence is mentioned but thin, so 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Part of the on-call rota and general production support.",
+            "Fixed a wallet top-up bug where two simultaneous requests could both read the same balance."
+          ],
+          "reasoning": "The CV states on-call participation but gives no detail on incidents handled, SLOs, alerts or observability work. The wallet race-condition fix is a real production bug fix with a cause and remedy, but it is not framed as incident response or follow-up reliability work. That makes it thin evidence, so the score stays at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card acquirer's hosted checkout. Handled payment status webhooks, partial and full refunds, and voids before capture.",
+            "Built the nightly reconciliation that matches settlement files against double-entry ledger postings and flags breaks for finance.",
+            "Supported the chargeback process: collecting evidence, tracking representment deadlines and booking the reversal entries."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a provider integration with webhooks and refunds, double-entry ledger and reconciliation work, and the chargeback and settlement lifecycle. The work is concrete and has measurable impact (unexplained daily differences cut from dozens to a handful), so this is a 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-003",
+      "overall_score": 4.6,
+      "recommendation": "advance",
+      "seconds": 5.02,
+      "tokens_in": 9737,
+      "tokens_out": 1493,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "refund-status-api: FastAPI service with Pydantic request validation, JWT auth via dependency injection, and async Postgres access. Deployed to production at Lumenpay for support tooling.",
+            "Own the wallet and payout services (Python, Postgres) handling roughly 1.2M transactions a day.",
+            "Defined SLOs (99.95% payout API availability, p99 latency) with burn-rate alerts."
+          ],
+          "reasoning": "The refund-status-api project matches the first strong evidence item: FastAPI with request validation, dependency-injection auth and production deployment. She also owns high-volume Python payout and wallet services with SLOs. It is not a 5 because the CV names few concrete endpoints and shows no explicit async trade-off or Python profiling discussion.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Redesigned balance storage to integer minor units with CHECK constraints and an append-only entries table. Balances are derived from entries, never updated in place.",
+            "Fixed a lost-update bug in concurrent payouts by moving to SELECT ... FOR UPDATE on the account row inside a SERIALIZABLE-retry wrapper. Double-payout reports dropped to zero.",
+            "Ran a zero-downtime migration on a 400M-row transactions table: added the new column, backfilled in throttled batches, built indexes CONCURRENTLY, then cut over behind a flag."
+          ],
+          "reasoning": "The CV covers all three strong-evidence items in concrete detail: money schema (integer minor units, CHECK constraints, append-only entries), row locking with SERIALIZABLE retry to fix a lost-update bug with measurable impact, and a zero-downtime migration on a 400M-row table. The scale (1.2M transactions a day) and the supporting open-source write-up on batched backfills show depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 4,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built a RabbitMQ consumer for payout notifications. It dedupes on an idempotency key and retries with backoff into a dead-letter queue.",
+            "Fixed a lost-update bug in concurrent payouts by moving to SELECT ... FOR UPDATE on the account row inside a SERIALIZABLE-retry wrapper.",
+            "Integrated a card processor's checkout and webhook flow, including partial refunds and signature verification of callbacks."
+          ],
+          "reasoning": "The RabbitMQ consumer bullet matches two strong items: it dedupes on an idempotency key and uses backoff retries into a dead-letter queue. It does not say how consumers were scaled and gives no explicit at-least-once or ordering discussion, and it is a single bullet. Related concurrency and payout-safety work supports the score, but it does not reach 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led incident response for a connection-pool exhaustion outage (47 minutes). Root cause was a long-running report query holding connections.",
+            "Defined SLOs (99.95% payout API availability, p99 latency) with burn-rate alerts. Set up the on-call rotation, runbooks and blameless postmortem template for a team of 9.",
+            "Rolled out OpenTelemetry tracing and structured JSON logs across 6 services. Median time to resolve incidents fell from 50 to 14 minutes."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a specific incident with root cause and follow-ups (statement timeouts, read replica, saturation alerts), SLOs with burn-rate alerts and an on-call setup, and shipped observability work. Measurable impact (incident resolution time 50 to 14 minutes, no recurrence, alert noise cut 60%) shows depth, so this scores 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card processor's checkout and webhook flow, including partial refunds and signature verification of callbacks.",
+            "Redesigned balance storage to integer minor units with CHECK constraints and an append-only entries table. Balances are derived from entries, never updated in place.",
+            "Own the wallet and payout services (Python, Postgres) handling roughly 1.2M transactions a day."
+          ],
+          "reasoning": "The CV shows a card processor integration with webhooks and partial refunds, matching one strong evidence item. It also shows ledger-style work: an append-only entries table with derived balances, plus concurrency fixes in payouts at 1.2M transactions a day. Two strong pieces of evidence with real depth and impact justify a 5, though it doesn't explicitly cover the authorisation/capture/settlement lifecycle.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-004",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.57,
+      "tokens_in": 10277,
+      "tokens_out": 1565,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Own the payment-intents service (FastAPI, asyncpg): POST /v1/intents, POST /v1/intents/{id}/capture, POST /v1/refunds. Pydantic request validation, dependency-injected DB sessions, OAuth2 client-credentials with scoped tokens for merchants and internal callers.",
+            "Profiled the service with py-spy after p99 hit 900 ms. Found blocking crypto calls on the event loop, moved them to a thread pool, and cut p99 to 210 ms.",
+            "Built the checkout and order services in Flask, later moved the hot paths to async Python."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a production FastAPI service with Pydantic validation, dependency injection and OAuth2 auth; named endpoints the candidate owns; and profiling that found event-loop blocking and cut p99 from 900 ms to 210 ms. The earlier Flask-to-async work adds depth and longevity, so this scores 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Balance updates use SELECT ... FOR UPDATE on account rows; transfers run SERIALIZABLE with retry on 40001. This removed a lost-update bug that had mis-sized roughly 0.02% of payouts.",
+            "Designed the ledger schema: integer minor units, CHECK constraints, append-only double-entry journal.",
+            "Led a zero-downtime migration of a 1.2B-row transactions table: new partitioned table, dual writes, batched backfill, NOT VALID constraints validated afterwards."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items in concrete detail: row locking and SERIALIZABLE isolation with retry to fix a real lost-update bug, a money schema using integer minor units, constraints and an append-only journal, and a zero-downtime migration of a 1.2B-row table. Idempotency keys written under a unique constraint in the same transaction add further depth, and the results are measurable.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Built settlement and payout workers on Kafka. Every handler writes an idempotency key under a unique constraint in the same transaction as its effect.",
+            "At-least-once delivery, retry topics with exponential backoff, dead-letter topic with a replay tool. Scaled consumer groups from 6 to 24 partitions.",
+            "Incident lead for a Kafka rebalance storm that triggered duplicate payout attempts. Idempotency keys blocked any double payment."
+          ],
+          "reasoning": "The CV covers all three strong-evidence points: idempotency keys written transactionally, at-least-once delivery with retry and dead-letter topics, and Kafka in production with consumer groups scaled from 6 to 24 partitions. The rebalance incident shows the idempotency design working under real duplicate attempts, which adds depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Incident lead for a Kafka rebalance storm that triggered duplicate payout attempts. Idempotency keys blocked any double payment. Root cause was an overly short session timeout. Follow-ups: tuned timeouts, added consumer-lag alerts, wrote a runbook.",
+            "Defined SLOs (99.95% intent creation success) with burn-rate alerts, set up the on-call rota, and shipped OpenTelemetry tracing and structured logs.",
+            "Median time to resolve incidents dropped from 70 to 25 minutes."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a specific incident with root cause and follow-up changes, SLOs with burn-rate alerts and an on-call rota the candidate set up, and shipped OpenTelemetry tracing and structured logs. It also gives measurable impact (incident resolution time cut from 70 to 25 minutes) and shows further reliability work such as the p99 profiling fix.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated two card processors, including webhook signature checks, refunds, and chargeback handling. Wrote the nightly reconciliation job against settlement files; unmatched items fell from 3% to 0.1%.",
+            "Designed the ledger schema: integer minor units, CHECK constraints, append-only double-entry journal.",
+            "Own the payment-intents service (FastAPI, asyncpg): POST /v1/intents, POST /v1/intents/{id}/capture, POST /v1/refunds."
+          ],
+          "reasoning": "The CV shows all three strong evidence types: card processor integration with webhooks, refunds and chargebacks; double-entry ledger design; and reconciliation work with measurable impact. Authorisation/capture/settlement flows are evident in the intents/capture API and settlement workers. The open-source double-entry library adds further depth.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-005",
+      "overall_score": 2.2,
+      "recommendation": "decline",
+      "seconds": 3.03,
+      "tokens_in": 9012,
+      "tokens_out": 853,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no Python at all. The candidate's backend work is in Kotlin, Java and Go, and Ktor is the closest async framework they list. Nothing mentions FastAPI or any Python service, so the criterion has no evidence.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Data and messaging: PostgreSQL, Redis, Kafka",
+            "Member of the Payments Team, working on backend services in Kotlin and Spring Boot.",
+            "Languages: Kotlin, Java, Go, SQL, Bash"
+          ],
+          "reasoning": "PostgreSQL appears in the skills list and the candidate works on a payments team, but the CV never describes transactions, isolation, locking, money schemas or migrations. This is a mention with no detail of the work, so it scores 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Data and messaging: PostgreSQL, Redis, Kafka",
+            "Built and maintained Go services for route planning and driver notifications, running on Kubernetes."
+          ],
+          "reasoning": "Kafka appears only in a skills list, and the driver notifications service is not described as queue- or event-based. The CV shows nothing about idempotency, retries, deduplication, dead-letter handling, ordering or consumer scaling, so this is a mention with no detail of the work.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 4,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Was on-call when a deploy caused a slowdown across the driver app. I led the response.",
+            "The cause was a missing timeout on an HTTP client calling a third-party address lookup, which exhausted the service's worker pool.",
+            "I also added a latency alert in Grafana so the team would be paged earlier next time."
+          ],
+          "reasoning": "The CV describes a specific incident that the candidate led, with root cause, rollback, and follow-up changes (timeouts, circuit breaker, Grafana latency alert), plus a post-incident review. That matches strong evidence on incidents and alerting. It falls short of a 5 because there is no SLO work, no broader observability shipping, and only one detailed incident.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Backend Engineer, Payments Team - Brightwell Commerce (2021 - present)",
+            "Member of the Payments Team, working on backend services in Kotlin and Spring Boot.",
+            "Domains: payments, logistics, retail"
+          ],
+          "reasoning": "The CV only shows that the candidate sits on a Payments Team and lists payments as a domain. It does not describe any payment provider integration, ledger or reconciliation work, or payment lifecycle knowledge, so it falls short of the strong evidence.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-006",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.65,
+      "tokens_in": 10532,
+      "tokens_out": 1427,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service, built in FastAPI. It has Pydantic request validation, dependency-injected DB sessions and auth scopes, and OAuth2 client credentials for merchant services.",
+            "Endpoints include POST /intents, POST /intents/{id}/capture and POST /refunds.",
+            "Profiled the capture path with py-spy and found blocking calls to a legacy fraud client stalling the event loop."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a FastAPI service with validation, dependency injection and auth in production, named endpoints the candidate designed and owns, and async profiling work. The profiling work has a measured result (p99 cut from 840ms to 210ms), which shows depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Amounts are stored as integer minor units with CHECK constraints, and entries are append-only double-entry rows. Balance updates use SELECT ... FOR UPDATE with SERIALIZABLE retries on hot accounts.",
+            "Led a zero-downtime migration of a 600M-row transactions table, using a backfill in batches, dual writes and a concurrent index build.",
+            "This removed a class of lost-update bugs that had caused about 30 manual corrections a month, and the number is now zero."
+          ],
+          "reasoning": "The CV covers all three strong evidence items: money schema choices (integer minor units, CHECK constraints, append-only rows), row locking and SERIALIZABLE retries against lost updates, and a zero-downtime migration of a very large live table. It also shows measurable impact (30 monthly corrections down to zero), so this is a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built SQS consumers for settlement and webhook fan-out. Each message carries an idempotency key checked against a unique-constraint table.",
+            "Failures retry with backoff and then go to a dead-letter queue with a replay tool. Consumers autoscale on queue age, and we process about 4M messages a day with no duplicate payouts in 3 years.",
+            "The root cause was a visibility timeout shorter than the handler runtime. Follow-ups were longer timeouts, heartbeat extension, a consumer-side dedupe test, and a runbook."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: idempotency keys backed by a unique-constraint table, retry with backoff plus a dead-letter queue and replay tool, and SQS in production with autoscaling on queue age. It adds scale (4M messages a day), a zero-duplicate-payout outcome, and an incident analysis of a duplicate-webhook storm, which shows depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Incident lead for a duplicate-webhook storm in 2022. The root cause was a visibility timeout shorter than the handler runtime.",
+            "Follow-ups were longer timeouts, heartbeat extension, a consumer-side dedupe test, and a runbook.",
+            "I also defined SLOs for capture success (99.95%) and settlement delay, set up burn-rate alerts, and introduced the team's on-call rotation."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a specific incident with root cause and follow-up changes, SLOs with burn-rate alerts and an on-call rotation the candidate set up, and OpenTelemetry tracing and structured logs shipped across services. Additional reliability work, such as DLQ replay tooling and reconciliation, adds depth and measurable impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Integrated Adyen-style card processing: authorisation, capture, webhooks with signature checks, partial refunds, and chargeback handling.",
+            "Wrote the nightly reconciliation job that matches processor settlement files to ledger entries, and it flags mismatches within hours.",
+            "entries are append-only double-entry rows. Balance updates use SELECT ... FOR UPDATE with SERIALIZABLE retries on hot accounts."
+          ],
+          "reasoning": "The CV shows all three strong evidence types: a card processor integration with webhooks, refunds and chargebacks, double-entry ledger design, and reconciliation logic. It adds depth through measurable impact (30 manual corrections a month reduced to zero), settlement consumers, and an open-source double-entry checker, so the score is 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-007",
+      "overall_score": 2.65,
+      "recommendation": "decline",
+      "seconds": 3.5,
+      "tokens_in": 9232,
+      "tokens_out": 1093,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Python, FastAPI, PostgreSQL, SQL, Kafka, RabbitMQ, Docker, AWS, Git, Linux, Grafana",
+            "Personal budgeting app (Python, Postgres), a side project I use for my own household.",
+            "Integrated a card acquirer and a wallet provider for merchant checkout, including webhook handling for payment status updates and partial and full refunds."
+          ],
+          "reasoning": "FastAPI appears only in the skills list, and the personal Python project has no detail about what was built. The payments work shows backend integration and webhook handling but never names Python or FastAPI, and describes no endpoints, validation, auth or async trade-offs. That is a mention without evidence of building production Python services.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Worked on the daily reconciliation process that matches provider settlement files against our internal double-entry ledger entries.",
+            "Personal budgeting app (Python, Postgres), a side project I use for my own household.",
+            "Python, FastAPI, PostgreSQL, SQL, Kafka, RabbitMQ, Docker, AWS, Git, Linux, Grafana"
+          ],
+          "reasoning": "The CV shows deep payments and ledger domain familiarity, and lists Postgres, but it never describes transactions, isolation, locking, money schema design, or live migrations. Postgres appears only as a skill and a side project with no detail, so the score is 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Kafka, RabbitMQ",
+            "including webhook handling for payment status updates and partial and full refunds."
+          ],
+          "reasoning": "Kafka and RabbitMQ appear only in a skills list, and webhook handling is mentioned without any detail on retries, duplicates, idempotency or consumer scaling. This is a mention with no evidence of building event-driven workers, so it scores 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Took part in the on-call rotation. In March 2023 payment confirmations stalled during a sale. We traced it to an expired provider certificate on our side.",
+            "Afterwards I added a certificate expiry alert and a runbook page for the rotation."
+          ],
+          "reasoning": "The CV describes one specific production incident with a root cause (expired provider certificate) and follow-up changes (an expiry alert and a runbook). That matches the first strong evidence item, but only a single incident is shown. There is no SLO, broader on-call setup or observability work, so the score is 3 rather than 4 or 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card acquirer and a wallet provider for merchant checkout, including webhook handling for payment status updates and partial and full refunds.",
+            "Worked on the daily reconciliation process that matches provider settlement files against our internal double-entry ledger entries.",
+            "This covered authorisation holds, capture timing, settlement cut-offs, dispute notifications and the evidence deadlines that card schemes set."
+          ],
+          "reasoning": "The CV shows all three strong-evidence items: a provider integration with webhooks and refunds, work on reconciliation against a double-entry ledger, and the authorisation-to-settlement-to-chargeback lifecycle. Specific details (fees in the wrong period, missing captures, FX rounding, scheme evidence deadlines) and the onboarding sessions she ran show real depth.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-008",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 4.66,
+      "tokens_in": 10877,
+      "tokens_out": 1550,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service in FastAPI: POST /intents, POST /intents/{id}/capture, POST /intents/{id}/refund. Pydantic request validation, dependency-injected DB sessions, and JWT auth with per-merchant scopes.",
+            "Profiled the service with py-spy and found sync SDK calls blocking the event loop. Moved them to an async client with bounded connection pools and cut p99 latency from 780 ms to 190 ms.",
+            "Built a merchant payouts service in Python (Flask, later moved to async FastAPI) and integrated a card processor, including webhook signature checks, partial refunds and chargeback evidence flow."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a production FastAPI service with Pydantic validation, dependency injection and JWT auth, named endpoints the candidate owns, and py-spy profiling of event-loop blocking with measured p99 gains. A second FastAPI service at the previous employer adds depth, with 450 req/s at peak showing production scale.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Ledger is double-entry, append-only, with amounts as integer minor units and CHECK constraints so each journal entry sums to zero. Used SELECT ... FOR UPDATE on balance rows and serializable transactions on settlement batches, which removed a lost-update bug that had caused rare double payouts.",
+            "Ran a column type change and backfill on a 1.2B-row transactions table with no downtime, using shadow columns, batched backfills and a dual-write phase.",
+            "small Python library for double-entry ledger tables in Postgres, with migration templates and property-based tests for balance invariants."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: row locking and serializable transactions fixing a real lost-update/double-payout bug, money schema with integer minor units, CHECK constraints and append-only records, and a zero-downtime migration on a 1.2B-row table. The open-source ledger library with invariant tests adds further depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built Kafka consumers for card-processor webhooks and settlement files. Handlers are idempotent via a dedup table keyed on provider event ID, with exponential retry topics and a dead-letter topic with replay tooling.",
+            "Scaled from 4 to 24 partitions with consumer groups, with no duplicate postings.",
+            "Introduced RabbitMQ workers with acknowledgements, retries and idempotency keys for payout requests."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items: dedup keyed on provider event ID, retry and dead-letter topics with replay tooling, and a named production broker (Kafka) with consumer scaling from 4 to 24 partitions. A second role adds RabbitMQ workers with acks, retries and idempotency keys, which shows depth across roles and a concrete outcome (no duplicate postings).",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a 40-minute outage caused by connection pool exhaustion after a retry storm. Root cause was missing backoff jitter plus an unbounded pool. Follow-ups: circuit breakers, pool limits and a written runbook.",
+            "Also defined SLOs (99.95% availability on capture, p99 under 300 ms), set up burn-rate alerts and ran the on-call rota for 8 engineers.",
+            "Shipped OpenTelemetry tracing and structured JSON logs across all payment services."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a led incident with root cause and follow-up changes, SLOs, burn-rate alerts and an on-call rota the candidate set up, and shipped observability work. Further reliability work supports this, such as the p99 latency profiling fix and the removal of the double-payout bug.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Ledger is double-entry, append-only, with amounts as integer minor units and CHECK constraints so each journal entry sums to zero.",
+            "Wrote the daily reconciliation job that matches processor settlement reports to ledger entries and flags mismatches. Handles authorisation, capture, settlement and chargeback states.",
+            "integrated a card processor, including webhook signature checks, partial refunds and chargeback evidence flow."
+          ],
+          "reasoning": "The CV shows all three strong-evidence items in depth: a double-entry ledger with invariants, reconciliation jobs across authorisation, capture, settlement and chargeback states, and a card processor integration with webhooks, refunds and chargebacks. This is repeated across two roles plus an open-source ledger library, with measurable impact such as fixing double payouts and cutting reconciliation time.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-009",
+      "overall_score": 3.75,
+      "recommendation": "review",
+      "seconds": 4.1,
+      "tokens_in": 9167,
+      "tokens_out": 1117,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 3,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built and shipped a FastAPI service for merchant payout requests. It uses Pydantic request validation, dependency-injected DB sessions, and JWT-based service auth.",
+            "I designed and owned the /payouts and /payout-batches endpoints.",
+            "Developed Django and Flask services for an invoicing product used by about 400 small businesses."
+          ],
+          "reasoning": "The CV matches two strong-evidence items: a shipped FastAPI service with validation, dependency injection and auth, and named endpoints the candidate designed and owned. It adds further Python backend experience at Korvex. It shows no discussion of async I/O trade-offs or performance profiling, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Stored all amounts as integer minor units with a currency column and CHECK constraints.",
+            "Balance changes are written as append-only entries inside a single transaction, using SELECT ... FOR UPDATE on the account row to stop concurrent payouts overspending.",
+            "Each message carries an idempotency key stored in a unique-indexed table, so redelivered messages are skipped."
+          ],
+          "reasoning": "The CV matches two strong-evidence items directly: integer minor units with constraints and append-only records, plus row-level locking in a transaction to prevent overspending. The idempotency key handling adds more depth. There is no evidence of zero-downtime migrations on large live tables (only 'Alembic migrations'), and no isolation-level discussion, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 4,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Wrote SQS consumers that process payout status updates from our bank partner.",
+            "Each message carries an idempotency key stored in a unique-indexed table, so redelivered messages are skipped.",
+            "Failed messages go to a dead-letter queue after three retries."
+          ],
+          "reasoning": "The CV shows production SQS consumers with idempotency keys backed by a unique index to skip redelivered messages, plus a dead-letter queue after three retries. This matches two of the strong evidence points well. It does not describe how consumers were scaled or how ordering is handled, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Part of the backend on-call group.",
+            "Failed messages go to a dead-letter queue after three retries.",
+            "incident response, monitoring, production support, on-call"
+          ],
+          "reasoning": "The CV mentions on-call participation and lists incident response and monitoring only as skills, with no specific incident, root cause, SLOs, alerts or observability work. The dead-letter queue and idempotency design show reliability-minded engineering but not production ownership or incident leadership, so the score is 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Integrated Stripe for card top-ups: PaymentIntents, webhook handling with signature checks, and partial refunds.",
+            "ledger-sketch (personal, open source): a small double-entry ledger library in Python with a Postgres schema and a simple reconciliation script that compares ledger totals to a provider CSV.",
+            "Wrote a short internal talk on the authorise, capture and settle flow for card payments, aimed at new joiners."
+          ],
+          "reasoning": "The CV shows all three strong evidence types. She integrated Stripe including webhooks and refunds, built a double-entry ledger with reconciliation, and gave a talk on the authorise/capture/settle lifecycle. Her append-only balance entries and payout work add further depth.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-010",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.68,
+      "tokens_in": 10967,
+      "tokens_out": 1463,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payouts service in FastAPI: POST /payouts, GET /payouts/{id}, POST /payouts/{id}/cancel, and an internal /balances API.",
+            "Pydantic request validation, dependency-injected DB sessions, and OAuth2 client-credentials auth with per-merchant scopes.",
+            "Profiled the service with py-spy and found a blocking statement-rendering call stalling the event loop."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a FastAPI service with validation, dependency injection and auth, named endpoints the candidate designed and owns, and async performance profiling. The p99 improvement (480 ms to 140 ms at about 1,200 req/s) shows measurable impact, and the earlier async Python work adds depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Transfers run in SERIALIZABLE with SELECT ... FOR UPDATE on account rows and retry on serialization failure. This closed a lost-update bug that had allowed occasional duplicate payouts.",
+            "Postgres schema: amounts as BIGINT minor units plus currency, CHECK constraints, append-only ledger entries.",
+            "Ran online migrations on a ~600M-row transactions table: nullable column, batched backfill, CREATE INDEX CONCURRENTLY, then validated constraints. No downtime."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items with concrete detail: SERIALIZABLE isolation with row locking to fix a lost-update bug, a money schema using integer minor units, CHECK constraints and append-only ledger, and a zero-downtime migration on a 600M-row table. Idempotency keys under unique constraints in the same transaction add further depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built SQS consumers (at-least-once). Handlers write an idempotency key under a unique constraint in the same transaction as the side effect.",
+            "Exponential backoff, DLQ after 5 attempts, and a replay tool for dead letters. FIFO message groups keep per-account ordering.",
+            "Consumers autoscale on queue depth from 4 to 40 tasks."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: idempotency keys written transactionally, at-least-once delivery with backoff, DLQ and replay, and a named production broker (SQS) with consumer autoscaling. It also covers ordering via FIFO groups, and the duplicate-webhook incident adds depth with dedupe on event ID.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Run on-call rotation for 8 engineers. Defined SLOs (99.95% payout API availability, payout completion latency) with burn-rate alerts. Shipped OpenTelemetry tracing and structured JSON logs across four services.",
+            "Led the Nov 2022 duplicate-webhook incident: a provider changed its retry behaviour and one handler had no dedupe on event ID, so 37 duplicate credits landed.",
+            "Reversed them, added a unique constraint on event ID, added a reconciliation check, and wrote the postmortem. Median time to resolve incidents dropped from 70 to 25 minutes over the next year."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a led incident with root cause and follow-up changes, SLOs with burn-rate alerts and an on-call rotation, and shipped OpenTelemetry tracing and structured logs. The incident work has measurable impact (resolution time 70 to 25 minutes), which shows depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated the Kestrel Acquiring card processor: webhooks, refunds and partial refunds. Wrote the daily job that matches settlement files against ledger entries and flags breaks.",
+            "Postgres schema: amounts as BIGINT minor units plus currency, CHECK constraints, append-only ledger entries.",
+            "Led the Nov 2022 duplicate-webhook incident: a provider changed its retry behaviour and one handler had no dedupe on event ID, so 37 duplicate credits landed."
+          ],
+          "reasoning": "The CV shows a card processor integration with webhooks and refunds, plus settlement-to-ledger reconciliation and append-only ledger design. It also describes a real webhook duplicate-credit incident that was fixed with a reconciliation check. This matches two strong evidence items with depth and impact, so it scores 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-011",
+      "overall_score": 1.35,
+      "recommendation": "decline",
+      "seconds": 4.18,
+      "tokens_in": 8567,
+      "tokens_out": 662,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Python Backend Developer, Korvane Digital GmbH (2021 - present)",
+            "Worked on backend tasks together with a team of 8 developers",
+            "Python, FastAPI, Docker, Git, REST, Jira, Linux basics, Payments, Agile/Scrum"
+          ],
+          "reasoning": "FastAPI appears only in the skills list, and the Python Backend Developer title is a weak signal. The CV gives no detail on any service, endpoint, validation, auth or async work. This is mention without evidence of doing the work, so it scores 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV never mentions Postgres, SQL, transactions, isolation levels, locking, money schema design or migrations. 'Payments Platform team' and the 'Payments' skill only show domain exposure, with no description of any data-integrity work.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV has no mention of queues, brokers, workers, retries, deduplication or idempotency. The Payments Platform team membership and the generic 'backend tasks' bullet give no detail about event-driven work, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no production incident response, SLOs, alerting, on-call practice or observability work. Bug fixing from a support queue and release checklists are generic maintenance with no detail on ownership or reliability improvements, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Member of the Payments Platform team",
+            "Python, FastAPI, Docker, Git, REST, Jira, Linux basics, Payments, Agile/Scrum"
+          ],
+          "reasoning": "The CV links the candidate to payments only through a team membership and a skills-list entry. It gives no detail on payment provider integration, ledger or reconciliation work, or the authorisation/settlement lifecycle, so it is mentioned without evidence of doing the work.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-012",
+      "overall_score": 4.35,
+      "recommendation": "advance",
+      "seconds": 4.87,
+      "tokens_in": 9977,
+      "tokens_out": 1296,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 2,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Wrote the payout status API in FastAPI (POST /payouts, GET /payouts/{id}) with Pydantic request validation.",
+            "Own the payout pipeline for a merchant platform handling roughly 400k payouts a month.",
+            "Django and Celery services, plus some early Python scripts for data cleanup."
+          ],
+          "reasoning": "The CV shows real FastAPI work with named endpoints and Pydantic validation, on a production payments platform, plus Django/Celery services. It does not mention dependency injection, auth, async I/O trade-offs or Python performance profiling, and the FastAPI work is one bullet among mostly worker and infrastructure work, so it does not reach 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Fixed a lost-update bug in balance reservation by using SELECT ... FOR UPDATE on the merchant balance row inside the transaction.",
+            "every handler checks an idempotency key stored in a Postgres table with a unique constraint. Duplicate deliveries are acknowledged and skipped.",
+            "Worked with the double-entry ledger design (debit and credit pairs per transaction)."
+          ],
+          "reasoning": "The CV shows row-level locking to fix a lost-update bug and a unique-constraint idempotency table, which match the first strong evidence item. It also shows double-entry ledger work. It gives no detail on money column types or on zero-downtime migrations, and isolation levels are not discussed, so this stops short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Built the payout event workers on RabbitMQ. Messages are delivered at least once, so every handler checks an idempotency key stored in a Postgres table with a unique constraint.",
+            "Designed the retry path: exponential backoff queues, then a dead-letter queue with a small replay tool that support staff can use.",
+            "Consumers autoscale on queue depth, and we partition by merchant ID to keep per-merchant ordering."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: idempotency keys with a unique constraint for deduplication, at-least-once delivery with backoff and dead-letter handling, and a named production broker (RabbitMQ) with consumer autoscaling. It also shows ordering via partitioning and a retry-storm incident fix, which adds depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to an incident in which a bank file outage caused a retry storm and delayed about 6,000 payouts by several hours. Root cause was unbounded retries with no jitter. I added capped retries, jitter and a circuit breaker, and wrote the postmortem.",
+            "Set up the on-call rotation for the payments team and defined SLOs for payout latency and success rate, with burn-rate alerts.",
+            "Shipped Prometheus metrics, OpenTelemetry tracing and structured JSON logs across the payout services."
+          ],
+          "reasoning": "The CV matches all three strong evidence items. It describes a specific incident with root cause, fixes and a postmortem, on-call and SLO setup with burn-rate alerts, and shipped observability work. It also shows ownership of a production payout pipeline at about 400k payouts a month.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated Stripe for card payments: PaymentIntents, webhook handlers with signature verification, and partial and full refunds.",
+            "Wrote the nightly reconciliation job that matches settlement files against internal ledger entries and flags mismatches for finance.",
+            "Handled the dispute flow and can walk through the full lifecycle: authorisation, capture, settlement, chargeback and representment."
+          ],
+          "reasoning": "The CV shows all three strong evidence types: a Stripe integration with webhooks and refunds, reconciliation work against a double-entry ledger, and an explicit account of the authorisation-to-chargeback lifecycle. Depth is backed by the payout pipeline work at scale and the ledger-lite project, so the score is 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-013",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.87,
+      "tokens_in": 10837,
+      "tokens_out": 1548,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the merchant-facing payments API in FastAPI: POST /v1/payment-intents, /captures, /refunds and GET /v1/settlements. Pydantic request validation, dependency-injected auth (scoped API keys plus OAuth2 client credentials) and per-merchant rate limits.",
+            "Profiled the service with py-spy and found blocking calls on the event loop. Moved them to async clients, tuned the asyncpg pool and cut p99 latency from 480ms to 120ms at about 900 requests/sec.",
+            "extracted the wallet service into a standalone async Python service."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. She owns a production FastAPI payments API with named endpoints, Pydantic validation, dependency-injected auth and rate limits. She also profiled the service with py-spy, fixed event-loop blocking and reported measured p99 latency gains at about 900 requests/sec. Extracting a standalone async service adds further depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Balance updates use SELECT ... FOR UPDATE; settlement batches run SERIALIZABLE with bounded retries. This fixed a lost-update bug that had caused rare double payouts.",
+            "Ledger schema: amounts as integer minor units with currency codes, CHECK constraints, and an append-only double-entry journal.",
+            "Migrated a 1.2B-row transactions table with no downtime: online backfill, CREATE INDEX CONCURRENTLY, NOT VALID constraints then validation, and a dual-write cutover."
+          ],
+          "reasoning": "The CV covers all three strong-evidence types with concrete detail: row-level locking and SERIALIZABLE isolation that fixed a real lost-update/double-payout bug, a money schema with integer minor units, constraints and an append-only journal, and a zero-downtime migration of a 1.2B-row table. Idempotency tables, a compensating-entry incident fix and open-source lint tooling add further depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Kafka consumers for webhook and payout events with at-least-once delivery. Idempotency keys are stored in a unique-constrained table; failures go through exponential-backoff retry topics and then a dead-letter topic with a replay tool.",
+            "Scaled consumers by partition count and lag-based autoscaling.",
+            "Led the incident response when a provider replayed webhooks and a missing dedupe check double-credited 37 merchants."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: idempotency keys with a unique-constrained table, at-least-once delivery with retry and dead-letter topics, and Kafka consumers scaled by partition count and lag. It adds depth through a real duplicate-webhook incident with a dedupe fix on provider event ID, plus an open-source idempotent-consumer example repo.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Led the incident response when a provider replayed webhooks and a missing dedupe check double-credited 37 merchants. Found the root cause, reversed the entries through compensating journal lines and wrote the post-mortem.",
+            "Follow-ups: dedupe on provider event ID and a ledger invariant alert.",
+            "Set up SLOs (99.95% API availability, payout latency), the on-call rotation and runbooks. Shipped OpenTelemetry tracing, Prometheus metrics and structured JSON logs."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a specific incident she led, with root cause, post-mortem and follow-up changes; SLOs, on-call rotation and runbooks she set up; and shipped observability work. Added depth comes from the p99 latency profiling and the lost-update fix that stopped double payouts, so the score is 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Integrated two card acquirers and a hosted-checkout provider: signed webhooks, partial and full refunds, and the full authorisation, capture, settlement and chargeback lifecycle.",
+            "Ledger schema: amounts as integer minor units with currency codes, CHECK constraints, and an append-only double-entry journal.",
+            "Built the daily reconciliation job that matches acquirer files to ledger entries; unmatched items fell from about 2% to under 0.1%."
+          ],
+          "reasoning": "The CV shows all three strong evidence types: provider integrations with webhooks and refunds, a double-entry ledger with reconciliation, and work across the full authorisation-to-chargeback lifecycle. It also gives measurable impact (unmatched items cut from about 2% to under 0.1%) and incident work reversing entries with compensating journal lines, which shows real depth.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-014",
+      "overall_score": 4.1,
+      "recommendation": "advance",
+      "seconds": 6.38,
+      "tokens_in": 9772,
+      "tokens_out": 1289,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 2,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built and shipped a FastAPI service for merchant onboarding, with pydantic request validation and JWT-based auth, serving the internal dashboard in production.",
+            "Took part in a rotating on-call and wrote runbooks for the payouts service.",
+            "ledger-lite: open-source toy double-entry ledger in Python with an append-only journal and a trial-balance report."
+          ],
+          "reasoning": "The CV shows a FastAPI service shipped to production with pydantic validation and JWT auth, which is real evidence of the work. There is no mention of dependency injection, named endpoints or service boundaries, or async I/O and profiling trade-offs, and the recent senior work is Kafka-based with no stated Python or FastAPI detail. That makes it partial rather than strong evidence.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Created the payouts tables with amounts stored as integer minor units and CHECK constraints on balances.",
+            "Every handler is keyed on an idempotency key stored with a unique constraint, so redelivered messages are no-ops.",
+            "ledger-lite: open-source toy double-entry ledger in Python with an append-only journal and a trial-balance report."
+          ],
+          "reasoning": "The CV shows real money-schema work (integer minor units, CHECK constraints, unique-constraint idempotency, append-only journal), matching the second strong evidence. It has no discussion of transactions, isolation levels, row locking or live-table migrations, and the ledger is a toy project, so it falls short of a 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Every handler is keyed on an idempotency key stored with a unique constraint, so redelivered messages are no-ops.",
+            "exponential backoff topics, then a dead-letter topic with a replay tool that support staff can use.",
+            "Scaled consumer groups by partition count and lag, which took peak settlement processing from 6 hours to under 90 minutes."
+          ],
+          "reasoning": "The CV covers all three strong-evidence items: idempotency keys for redelivered messages, a retry and dead-letter strategy, and a named production broker (Kafka) with consumer scaling by partition and lag. It also gives measurable impact (duplicates down to zero, settlement time cut from 6 hours to under 90 minutes) and a double-capture incident follow-up, which show depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a double-capture incident caused by a webhook retry racing a timeout path. Wrote the post-mortem, added a dedupe check on capture requests, and added a synthetic test that replays duplicate webhooks in staging.",
+            "Defined SLOs for the payments pipeline (99.95% of events processed within 60 seconds) with burn-rate alerts.",
+            "Rolled out structured logging, Prometheus metrics and distributed tracing across 9 services."
+          ],
+          "reasoning": "The CV matches all three strong evidence items. It has a led incident with root cause, post-mortem and follow-up changes, SLOs with burn-rate alerts plus on-call setup, and shipped observability work across 9 services. Impact is quantified (pages cut from about 20 to 4 a week, incident diagnosis time from 40 minutes to 10), so depth is clear.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a third-party card processor, including signed webhooks, partial and full refunds, and chargeback notifications.",
+            "Wrote the reconciliation job that matches processor settlement files against our internal records and flags mismatches each morning.",
+            "a fleet of consumers on Kafka handling card authorisation, capture and settlement events."
+          ],
+          "reasoning": "The CV shows direct processor integration with webhooks, refunds and chargebacks, which matches the first strong evidence item. It also shows a reconciliation job and daily work on authorisation, capture and settlement events. The double-capture incident and the ledger-lite double-entry project add further depth, so all three strong evidence types are covered.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-015",
+      "overall_score": 4.5,
+      "recommendation": "advance",
+      "seconds": 6.58,
+      "tokens_in": 9857,
+      "tokens_out": 1372,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service in FastAPI: POST /intents, POST /intents/{id}/capture, POST /intents/{id}/refund.",
+            "Request validation uses Pydantic models. Auth uses signed service tokens through a dependency-injected verifier.",
+            "Profiled the capture path with py-spy and found blocking calls to a card-processor SDK inside async handlers."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items: a FastAPI service with Pydantic validation, dependency-injected auth, and four years in production; named endpoints the candidate designed and owns; and async I/O profiling with py-spy, with a measured p95 improvement from 480 ms to 140 ms. The depth and quantified impact justify the top score.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Moved the order tables to integer minor units for money, with CHECK constraints preventing negative balances.",
+            "Consumers are at-least-once and use an idempotency key stored in a unique-constrained dedupe table, so redelivered messages are no-ops.",
+            "Duplicate payouts went from about 12 a month to zero."
+          ],
+          "reasoning": "The CV shows real schema work for money (integer minor units, CHECK constraints) and a unique-constrained dedupe table that gives idempotency, which matches one strong evidence item. It does not mention transactions, isolation levels, row locking, or zero-downtime migrations, so the evidence is partial and does not reach 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Rebuilt settlement and webhook processing on Kafka with 24 partitions keyed by payment ID. Consumers are at-least-once and use an idempotency key stored in a unique-constrained dedupe table, so redelivered messages are no-ops.",
+            "Failures go through 3 retries with exponential backoff, then to a dead-letter topic with a replay tool.",
+            "Consumer autoscaling on lag took peak throughput from 90 to 1,400 msgs/s."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items: idempotency keys with a dedupe table, at-least-once handling with retry and dead-letter strategy, and Kafka in production with lag-based consumer autoscaling. It also gives measurable impact (duplicate payouts from about 12 a month to zero, throughput up to 1,400 msgs/s) and a rebalance incident postmortem showing depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a Q2 2022 incident in which a rebalance storm caused duplicate webhook deliveries to back up. Root cause was a consumer session timeout set shorter than worst-case batch time.",
+            "Fixes: a timeout change, smaller batches, and a lag alert. I wrote the postmortem.",
+            "Set up SLOs for intent-creation success rate and webhook delay. Added OpenTelemetry tracing and structured JSON logs across 5 services, and helped set up the on-call rota."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. It describes a specific incident the candidate led, with root cause, fixes and a postmortem. It also shows SLOs, tracing and structured logs the candidate set up, plus on-call rota setup. Reliability work such as dead-letter replay and zero duplicate payouts adds depth, so the score is 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated the Larkpay card processor: authorisation, capture, and settlement files, plus webhook handling with signature checks and refunds.",
+            "Wrote the nightly reconciliation job that matches settlement reports to internal records and flags mismatches for finance.",
+            "aiopay-testkit (open source): a mock payment-processor server for testing webhook retries and out-of-order events."
+          ],
+          "reasoning": "The CV shows a direct match to the strong evidence on two points: a card processor integration with webhooks and refunds, and reconciliation logic. It also shows depth across the authorisation, capture and settlement lifecycle, plus idempotent payout handling and an open-source payments testing tool, over 6 years in payments. Double-entry ledger work is not explicit, but the coverage is still broad and deep.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-016",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.92,
+      "tokens_in": 10867,
+      "tokens_out": 1587,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payments-core FastAPI service: POST /payment-intents, /captures, /refunds and GET /ledger/entries.",
+            "It uses Pydantic request validation, dependency-injected DB sessions, and OAuth2 client-credential auth with scoped tokens. It handles about 1,200 req/s at peak.",
+            "Profiled the service with py-spy and found blocking calls to a fraud-scoring SDK stalling the event loop."
+          ],
+          "reasoning": "The CV matches all three strong evidence items. It describes a production FastAPI service with Pydantic validation, dependency injection and OAuth2 auth, names the endpoints the candidate designed and owns, and covers async profiling with py-spy and the fix that cut p99 from 480ms to 140ms. The depth and measurable impact justify a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Transfers use SELECT ... FOR UPDATE on balance rows and SERIALIZABLE isolation with retry on serialization failure. This closed a double-spend race that I reproduced in load tests.",
+            "It is an append-only journal with amounts as integer minor units plus currency code, CHECK constraints, and a deferred constraint trigger enforcing that each transaction's entries sum to zero.",
+            "Led a zero-downtime repartitioning of a 400M-row entries table: nullable column, batched backfill, CREATE INDEX CONCURRENTLY, dual writes, then cutover."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items in concrete detail: row locking and SERIALIZABLE isolation that closed a double-spend race, an append-only integer-minor-unit ledger with constraints, and a zero-downtime migration of a 400M-row table. Idempotency keys written in the same transaction as side effects add further depth, so this merits the top score.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Built RabbitMQ consumers for webhook ingestion and payouts. Idempotency keys sit in a unique-constrained table and are written in the same transaction as the side effects.",
+            "Delivery is at-least-once, with exponential-backoff retry queues, a dead-letter queue and a replay tool. Consumers scale on queue depth.",
+            "A gateway timeout triggered a retry that lacked an idempotency key. Follow-ups: keys on all outbound submissions, a transactional outbox, a runbook and a blameless review."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. It names RabbitMQ in production with consumers scaling on queue depth, and describes idempotency keys written transactionally alongside side effects. It also covers at-least-once delivery with retry queues, a DLQ and replay. The duplicate-payout incident and transactional outbox add depth and real impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a duplicate-payout incident (Mar 2023). A gateway timeout triggered a retry that lacked an idempotency key. Follow-ups: keys on all outbound submissions, a transactional outbox, a runbook and a blameless review.",
+            "Defined SLOs (99.95% payment-intent success, p99 latency) with burn-rate alerts. Shipped OpenTelemetry tracing, structured logs and dashboards. Set up the on-call rota and cut pages by 35%.",
+            "Profiled the service with py-spy and found blocking calls to a fraud-scoring SDK stalling the event loop. Moved them to a thread pool plus an async HTTP client, cutting p99 from 480ms to 140ms."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. It describes a led incident with root cause and follow-up changes, SLOs with burn-rate alerts and an on-call rota the candidate set up, and shipped observability work. Measurable reliability gains (p99 cut, pages down 35%) show depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built the double-entry ledger in Postgres. It is an append-only journal with amounts as integer minor units plus currency code, CHECK constraints, and a deferred constraint trigger enforcing that each transaction's entries sum to zero.",
+            "Integrated a card acquirer covering authorisation, capture, settlement files, signed webhooks, refunds and a chargeback representment workflow.",
+            "Wrote the daily reconciliation job that matches settlement files to the ledger. Manual breaks fell from about 40 a week to 3."
+          ],
+          "reasoning": "The CV shows all three strong evidence types in depth. She built a double-entry ledger with enforced invariants, integrated a card acquirer covering webhooks, refunds and the chargeback lifecycle, and wrote reconciliation logic with measurable impact. Open-source ledger work and a talk on payment idempotency add further support.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-017",
+      "overall_score": 2.9,
+      "recommendation": "decline",
+      "seconds": 3.25,
+      "tokens_in": 9132,
+      "tokens_out": 1027,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Senior Python Backend Engineer, Kestrel Freight Systems (2021 - present)",
+            "Python, FastAPI, Postgres, RabbitMQ, Docker, Kubernetes basics, Grafana, Prometheus, Git, Linux, SQL, REST"
+          ],
+          "reasoning": "The CV shows production Python backend work (transactions, RabbitMQ consumers, incident handling), but no FastAPI service, endpoints, request validation, auth, or async trade-offs are described. FastAPI appears only in the skills list, which caps the score at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Fixed overselling of stock during flash sales by reserving inventory inside a single Postgres transaction using SELECT ... FOR UPDATE on the stock rows.",
+            "Each message carries an ID that is recorded in a dedupe table, so redelivered messages are skipped."
+          ],
+          "reasoning": "The CV shows real use of a Postgres transaction with row-level locking to prevent overselling, which is a lost-update/double-spend analogue, and a dedupe table for idempotency. It has no money schema choices (minor units, constraints, append-only) and no live-table migrations, and the work is inventory rather than financial data, so it falls short of a 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Moved shipment-status processing from a cron job to RabbitMQ consumers. Each message carries an ID that is recorded in a dedupe table, so redelivered messages are skipped.",
+            "Failed messages go to a dead-letter queue after three retries with backoff.",
+            "Occasional talks at the Lyon backend meetup on retry behaviour in queues."
+          ],
+          "reasoning": "The CV shows a production RabbitMQ consumer migration with ID-based deduplication for redelivered messages, plus a dead-letter queue and retry-with-backoff strategy. This matches two strong evidence items directly. It is not a 5 because there is no detail on how consumers were scaled or on ordering handling, and only one project demonstrates it.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Was primary responder when the allocation database ran out of connections on a Monday morning. Traced it to a worker that held connections open during slow calls to a carrier.",
+            "Added a pool limit, a timeout on the carrier call, and an alert on pool saturation, then wrote the post-incident review.",
+            "Took part in the on-call rota and wrote runbooks for the most common alerts."
+          ],
+          "reasoning": "The CV describes a specific production incident with root cause, follow-up changes (pool limit, timeout, alert) and a post-incident review, plus on-call handover and runbooks. This matches strong evidence well. It lacks SLO definitions or shipped observability work like tracing or structured logs, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no payment provider integration, ledger or reconciliation work, and no payment lifecycle knowledge. The summary only states a wish to move into a payments team. The dedupe and data-integrity work is adjacent but not payments or ledger evidence.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-018",
+      "overall_score": 3.75,
+      "recommendation": "review",
+      "seconds": 3.49,
+      "tokens_in": 9027,
+      "tokens_out": 1254,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the merchant payments API, built in FastAPI. It covers creating payment intents, capturing, and issuing refunds.",
+            "Request bodies are validated with Pydantic models, auth uses signed API keys checked in a dependency, and the service runs behind a gateway in production.",
+            "Payment balance updates use SELECT ... FOR UPDATE on the account row inside a single transaction, which stopped a lost-update bug we saw when two captures hit the same account at once."
+          ],
+          "reasoning": "The CV shows a production FastAPI service she designed and owns, with Pydantic request validation, auth via a dependency, and named endpoint areas (intents, capture, refunds). It also shows concurrency problem-solving and earlier Flask/Django backend work, giving depth. It lacks explicit async I/O or profiling discussion, but the first two strong-evidence items are clearly met.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 3,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Moved the money columns to integer minor units with a currency code and CHECK constraints.",
+            "Payment balance updates use SELECT ... FOR UPDATE on the account row inside a single transaction, which stopped a lost-update bug we saw when two captures hit the same account at once.",
+            "a small Postgres-backed double-entry ledger library with balanced-entry constraints and a simple reconciliation report script."
+          ],
+          "reasoning": "The CV shows two strong evidence types: money schema design (integer minor units, CHECK constraints) and row-level locking inside a transaction to fix a concrete lost-update bug. The ledger-lite project adds supporting depth. There is no mention of isolation levels or zero-downtime migrations on large tables, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Also familiar with: Kafka, SQS, RabbitMQ, Redis, incident response, monitoring, on-call, Grafana, Terraform."
+          ],
+          "reasoning": "The only link to event-driven work is a skills list naming Kafka, SQS and RabbitMQ as \"familiar with\", with no account of building workers, handling retries or duplicates, or scaling consumers. The rest of the CV covers a synchronous API, transactional locking and billing code, which is not queue-based work. A skills-list mention caps the score at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the merchant payments API, built in FastAPI.",
+            "which stopped a lost-update bug we saw when two captures hit the same account at once",
+            "Handled part of the on-call rota with the platform team."
+          ],
+          "reasoning": "She owns a production payments API and took part in an on-call rota, and she fixed a concurrency bug seen in production. But the CV has no described incident with root cause and follow-up, no SLOs or alerts she set up, and no observability work she shipped. Incident response, monitoring and Grafana appear only in a skills list, so this is real but limited evidence.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 2,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Integrated an external card processor (fictional PSP, Calder Acquiring) for authorisation, capture and refund calls, and mapped its decline codes to our own error model.",
+            "Wrote the internal doc explaining the authorisation to settlement lifecycle for new joiners.",
+            "ledger-lite (personal, open source): a small Postgres-backed double-entry ledger library with balanced-entry constraints and a simple reconciliation report script."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a card processor integration covering authorisation, capture and refunds, a double-entry ledger with reconciliation, and documentation of the authorisation-to-settlement lifecycle. This is reinforced by concurrency-safe balance updates and minor-unit money handling in production payments work. Webhooks and chargebacks are not explicitly mentioned, but the depth across several areas is clear.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-019",
+      "overall_score": 5.0,
+      "recommendation": "advance",
+      "seconds": 3.86,
+      "tokens_in": 11097,
+      "tokens_out": 1483,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service in FastAPI: POST /v1/payment_intents, /capture, /cancel and /refunds. Pydantic request validation, dependency-injected auth (service JWTs plus HMAC-signed merchant keys), and per-merchant rate limits.",
+            "Profiled the service with py-spy and found blocking crypto and PDF calls stalling the event loop.",
+            "It has been in production for 3 years and handles about 1,800 requests/s at peak."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items. It describes a production FastAPI service with Pydantic validation, dependency-injected auth and named endpoints that the candidate owns. It also covers py-spy profiling and event-loop blocking fixes with measured p99 gains, and shows depth through 3 years in production at about 1,800 req/s.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Balance updates use SELECT ... FOR UPDATE; payout batching runs SERIALIZABLE with retry on conflict. This closed a double-spend race that our load tests exposed.",
+            "money stored as BIGINT minor units plus ISO currency code, CHECK constraints, and an append-only double-entry ledger with a deferred constraint trigger that enforces zero-sum per transaction.",
+            "Ran an expand/contract migration on a 1.2B-row transactions table (batched backfill, CREATE INDEX CONCURRENTLY, dual writes) with zero downtime."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items with concrete detail: row locking and SERIALIZABLE isolation that closed a double-spend race, a money schema using integer minor units, constraints and an append-only ledger, and a zero-downtime migration on a 1.2B-row table. Idempotency keys written under a unique constraint in the same transaction as the ledger entry add further depth, as does the ledgerlint project.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built Kafka and SQS consumers for settlement and webhook processing. Idempotency keys are written under a unique constraint in the same transaction as the ledger entry.",
+            "Delivery is at-least-once, with retry topics, exponential backoff and a dead-letter queue with a replay tool. Consumers autoscale on lag (KEDA) and sustain 4k events/s.",
+            "Root cause: dedupe key scoped per delivery attempt instead of per event."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: idempotency keys written transactionally, at-least-once delivery with retry topics and a DLQ, and named brokers (Kafka, SQS) with lag-based autoscaling and throughput. The duplicate-capture incident and the internal idempotent consumers guide add depth and impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a duplicate-capture incident caused by a webhook retry storm. Root cause: dedupe key scoped per delivery attempt instead of per event.",
+            "Shipped the fix in 40 minutes, refunded 212 customers, and followed up with contract tests and a replay-safety checklist.",
+            "Defined SLOs (99.95% authorisation API availability), burn-rate alerts and the on-call rotation. Shipped OpenTelemetry tracing and structured logs across 7 services, and mean time to detect fell from 14 min to 3 min."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a specific incident led with root cause and follow-up changes, SLOs, burn-rate alerts and on-call setup, and shipped observability work across 7 services. It also gives measurable impact (MTTD 14 to 3 min) and 3 years of owning a production service, which shows depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Integrated Adyen: authorisation, capture, refunds, signed webhooks and chargeback handling. Wrote the nightly reconciliation against settlement files, cutting unmatched items from 0.7% to 0.02%.",
+            "an append-only double-entry ledger with a deferred constraint trigger that enforces zero-sum per transaction.",
+            "Added Stripe subscriptions, webhooks and proration logic."
+          ],
+          "reasoning": "The CV meets all three strong-evidence items. It shows an Adyen integration with webhooks, refunds and chargebacks, double-entry ledger design, and settlement reconciliation with measured impact. A Stripe integration, a duplicate-capture incident and the ledgerlint project add further depth.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-020",
+      "overall_score": 1.8,
+      "recommendation": "decline",
+      "seconds": 3.06,
+      "tokens_in": 8422,
+      "tokens_out": 943,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no Python at all. Her backend work is in Java and Spring MVC, with some PHP and JavaScript, and no FastAPI or comparable async Python framework appears anywhere. Nothing in it matches the criterion or its strong evidence.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Java, Spring (MVC), SQL, PostgreSQL, RabbitMQ, Stripe, incident response, on-call, JavaScript, PHP, Git, Maven, Jenkins, Jira, technical writing",
+            "Rewrote the monthly statement export so it runs in 12 minutes instead of 50."
+          ],
+          "reasoning": "PostgreSQL appears only in the skills list, and the CV does not describe any transaction, isolation, locking, money schema, or live-migration work. The SQL-related work (a statement export speedup) is performance tuning with no link to concurrency or financial consistency, so this is a mention with no detail.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Java, Spring (MVC), SQL, PostgreSQL, RabbitMQ, Stripe, incident response, on-call, JavaScript, PHP, Git, Maven, Jenkins, Jira, technical writing"
+          ],
+          "reasoning": "RabbitMQ appears only in the skills list, with no description of any worker, consumer, retry, or deduplication work. The experience bullets cover exports, reporting screens, and importers, with no event-driven work shown, so this is a mention without detail.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Maintain the back-office administration module of a legacy Java monolith used by internal finance staff.",
+            "Java, Spring (MVC), SQL, PostgreSQL, RabbitMQ, Stripe, incident response, on-call, JavaScript, PHP, Git, Maven, Jenkins, Jira, technical writing"
+          ],
+          "reasoning": "The only mention of incident response and on-call is in the skills list, with no description of any incident, root cause, SLO, alert or observability work. Maintaining a back-office module hints at some production exposure, but nothing shows ownership or reliability improvements, so the score is capped at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Payments Engineer, Korvane Systems (2021 - present)",
+            "Maintain the back-office administration module of a legacy Java monolith used by internal finance staff.",
+            "Java, Spring (MVC), SQL, PostgreSQL, RabbitMQ, Stripe, incident response, on-call"
+          ],
+          "reasoning": "The CV has a Payments Engineer title and Stripe in the skills list, but none of the bullets describe payment provider integration, webhooks, refunds, ledger or reconciliation work. The actual work is back-office admin and statement exports, so payments knowledge is only mentioned, not demonstrated.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-021",
+      "overall_score": 1.2,
+      "recommendation": "decline",
+      "seconds": 3.75,
+      "tokens_in": 8757,
+      "tokens_out": 592,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Python, FastAPI, JavaScript, HTML/CSS, Selenium, Git, Jira, Confluence, Agile/Scrum, good communication, quick learner",
+            "Python Developer, Lumenbridge Software Pvt Ltd (2020 - present)"
+          ],
+          "reasoning": "FastAPI appears only in the skills list and the job title says Python Developer. No bullet describes building, shipping or owning a backend service, endpoints, auth, or async work, so this is a mention with no detail of the work.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV never mentions Postgres, transactions, isolation levels, locking, money schema design or live-table migrations. The Expense Splitter is a local command-line script with no database or concurrency detail, so it does not count as evidence of transactional correctness.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV has no mention of queues, brokers, workers, retries, deduplication, idempotency, or event-driven systems. Its work is internal apps, UI fixes, Selenium scripts and small personal projects, none of it relevant to this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no production operations, incident response, on-call, SLO or observability work. The roles cover internal apps, ticket work, UI fixes, Selenium regression scripts and documentation, and the personal projects were never deployed beyond a laptop or a small site.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV has no payment provider integration, ledger or reconciliation work, or payment lifecycle knowledge. The closest item is a hobby command-line Expense Splitter that divides a bill, which is not payments or ledger domain work.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-022",
+      "overall_score": 2.45,
+      "recommendation": "decline",
+      "seconds": 3.75,
+      "tokens_in": 8857,
+      "tokens_out": 908,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 3,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Designed and shipped a FastAPI service for depot slot booking, used by our driver mobile app and the dispatcher web console in production.",
+            "Owned the service boundary: /slots, /slots/{id}/reservation and /depots/{id}/availability, each with documented contracts.",
+            "Used Pydantic models for request validation, FastAPI dependencies for shared DB sessions, and JWT-based auth with role scopes for drivers, dispatchers and admins."
+          ],
+          "reasoning": "The CV matches the first two strong evidence items closely: a production FastAPI service with validation, dependency injection and JWT auth, plus named endpoints the candidate owned. It also covers the async point (sync to async handlers), though that one lacks quantified detail. Flask APIs and an open-source FastAPI template add depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Stack: Python 3.11, FastAPI, PostgreSQL, RabbitMQ, Docker, GitHub Actions.",
+            "FastAPI dependencies for shared DB sessions",
+            "PostgreSQL, SQL, Redis"
+          ],
+          "reasoning": "The CV lists PostgreSQL and mentions shared DB sessions on a slot booking service, but it never describes transactions, isolation, locking, money schema design or live-table migrations. There is no evidence of the transactional correctness work the criterion asks for, so this is a mention only.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Stack: Python 3.11, FastAPI, PostgreSQL, RabbitMQ, Docker, GitHub Actions.",
+            "RabbitMQ, Celery"
+          ],
+          "reasoning": "RabbitMQ appears in the Fernlight stack line and Celery and RabbitMQ in the skills list, but no bullet describes building workers, handling retries or duplicates, idempotency, or scaling consumers. The work described is HTTP API design, so this is a mention with no detail.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Part of the rota for production support.",
+            "On-call, incident response, monitoring",
+            "Designed and shipped a FastAPI service for depot slot booking, used by our driver mobile app and the dispatcher web console in production."
+          ],
+          "reasoning": "The CV shows production exposure: a service running in production and participation in a production support rota. It describes no specific incident, root cause, SLOs, alerts or observability work. On-call and incident response appear only in the skills list, so the score is capped at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows no payment provider integration, ledger or reconciliation work, and no mention of authorisation, capture, settlement or chargebacks. Her experience covers logistics booking, e-learning content and web builds, with no payments exposure.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-023",
+      "overall_score": 4.85,
+      "recommendation": "advance",
+      "seconds": 3.55,
+      "tokens_in": 10647,
+      "tokens_out": 1500,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own transfers-api, a FastAPI service (POST /transfers, GET /transfers/{id}, POST /transfers/{id}/cancel). Pydantic request validation, dependency-injected DB sessions, and JWT auth with per-client scopes. Peaks around 450 req/s.",
+            "Profiled the service with py-spy and found blocking calls to a sync KYC client stalling the event loop. Moved to httpx with bounded connection pools; p99 dropped from 480ms to 140ms.",
+            "fastapi-idem: small open-source FastAPI middleware for Idempotency-Key headers with a Postgres backend (about 300 GitHub stars)."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a production FastAPI service with Pydantic validation, dependency injection, JWT auth and named endpoints that the candidate owns, plus profiling of event-loop blocking with measured p99 gains. The open-source FastAPI middleware adds further depth, so the score is 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Postgres schema: amounts as BIGINT minor units plus currency code, CHECK constraints, and an append-only balance_entries table.",
+            "Account rows locked with SELECT ... FOR UPDATE in a fixed order, with SERIALIZABLE retries on conflict. Double-debit bugs went to zero.",
+            "Ran expand/contract migrations on a 600M-row table using batched backfills and CREATE INDEX CONCURRENTLY, with no downtime."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. It covers money schema design (integer minor units, CHECK constraints, append-only records), row locking and SERIALIZABLE retries that stopped double debits, and zero-downtime migrations on a 600M-row table. The idempotency-key table written in the same transaction as the side effects adds further depth, and the double-debit result shows measurable impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Built RabbitMQ payout workers with at-least-once handling. An idempotency-key table with a unique constraint is written in the same transaction as the side effects.",
+            "Exponential backoff via delay queues, dead-letter after 5 attempts, plus a replay tool. Scaled consumers from 4 to 24 by hashing queues on account ID to keep per-account ordering.",
+            "Root cause: dedup keys were scoped per consumer instance. Fixed with global keys, a failover chaos test, and an alert on duplicate-key rate."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: idempotency keys written transactionally, at-least-once handling with backoff and dead-lettering, and RabbitMQ in production with consumers scaled from 4 to 24 while keeping ordering. The incident on duplicate payouts after a failover shows real depth and measurable impact, which supports the top score.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to an incident where retried messages double-posted 212 payouts after a broker failover. Root cause: dedup keys were scoped per consumer instance.",
+            "Defined SLOs (99.95% transfer-creation availability, 99% of payouts completed in 5 min) with burn-rate alerts. Set up the on-call rota and runbooks.",
+            "Shipped OpenTelemetry tracing, structured JSON logs, and Prometheus dashboards; MTTR fell from 50 to 18 minutes."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items. It describes a specific incident the candidate led, with root cause, fixes (global keys, chaos test, alert) and recovery time. It also shows SLOs, burn-rate alerts and on-call setup the candidate created, plus shipped observability work with a measured MTTR reduction.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Postgres schema: amounts as BIGINT minor units plus currency code, CHECK constraints, and an append-only balance_entries table.",
+            "Integrated a card processor's webhooks and refund API for the marketplace seller payout feature.",
+            "Led the response to an incident where retried messages double-posted 212 payouts after a broker failover."
+          ],
+          "reasoning": "The CV shows a card processor integration with webhooks and refunds, which matches the first strong evidence item. It also shows ledger-style design (append-only balance entries, minor units, idempotent payout handling). It does not show double-entry or reconciliation work, or an explanation of the authorisation/capture/settlement lifecycle, so it falls short of a 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-024",
+      "overall_score": 4.15,
+      "recommendation": "advance",
+      "seconds": 3.39,
+      "tokens_in": 9857,
+      "tokens_out": 1289,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service, written in FastAPI. It exposes POST /v1/payment-intents, POST /v1/payment-intents/{id}/capture and POST /v1/refunds.",
+            "Pydantic models validate requests, dependency injection supplies DB sessions and per-merchant config, and OAuth2 client-credentials with scoped JWTs handles auth.",
+            "Profiled the service with py-spy and found blocking calls to a card-network SDK stalling the event loop."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items: a production FastAPI service with validation, dependency injection and auth, named endpoints the candidate designed and owns, and async profiling with measured results (p99 480 ms to 140 ms). Depth and impact are clear, backed by a related open-source FastAPI project.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Defined the refunds table with amounts in integer minor units, a currency column and CHECK constraints that prevent negative or over-refunded totals.",
+            "Every handler uses an idempotency key stored with a unique constraint, so redelivered messages become no-ops."
+          ],
+          "reasoning": "The CV shows a real money-schema choice (integer minor units, a currency column, CHECK constraints) and a unique-constraint idempotency mechanism, which matches one strong-evidence item. It says nothing about transactions, isolation levels, row locking or zero-downtime migrations, so the evidence is partial and not deep enough for a 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 2,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Built the SQS-based webhook and settlement workers. Every handler uses an idempotency key stored with a unique constraint, so redelivered messages become no-ops.",
+            "Failed messages retry with backoff, then go to a dead-letter queue with a replay script. Consumers autoscale on queue depth.",
+            "Root cause was a missing visibility-timeout change for a slower handler, which caused duplicate processing."
+          ],
+          "reasoning": "The CV covers all three strong-evidence items: idempotency keys with a unique constraint for redelivered messages, retry with backoff plus a dead-letter queue and replay, and SQS in production with consumers autoscaling on queue depth. The incident about visibility timeout and duplicate processing shows real operational depth, and the open-source idempotency middleware adds further support.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Led the response when a deploy caused a webhook consumer backlog of roughly 40 minutes. Root cause was a missing visibility-timeout change for a slower handler, which caused duplicate processing. Fixed it, added a pre-deploy check and wrote the post-incident review.",
+            "Shipped to production and serves about 350 requests per second at peak.",
+            "Profiled the service with py-spy and found blocking calls to a card-network SDK stalling the event loop."
+          ],
+          "reasoning": "The CV describes a specific incident the candidate led, with root cause, a fix, a pre-deploy check and a post-incident review, which matches the first strong evidence. It also shows production ownership and a reliability and performance improvement. There is no evidence of SLOs, alerting, on-call practices or observability work, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card acquirer and a wallet provider, including signed webhooks, partial refunds and chargeback notifications.",
+            "Wrote the internal documentation on how authorisation, capture and settlement states map to our own statuses.",
+            "Defined the refunds table with amounts in integer minor units, a currency column and CHECK constraints that prevent negative or over-refunded totals."
+          ],
+          "reasoning": "The CV shows direct provider integration with webhooks, partial refunds and chargebacks, and documentation of the authorisation, capture and settlement lifecycle. This matches two strong-evidence items well. There is no double-entry ledger or reconciliation work, so the score is 4 rather than 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-025",
+      "overall_score": 4.2,
+      "recommendation": "advance",
+      "seconds": 4.09,
+      "tokens_in": 9932,
+      "tokens_out": 1414,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 4,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the Merchant Payouts API, a FastAPI service in production. It exposes POST /payouts, GET /payouts/{id} and POST /payouts/{id}/cancel.",
+            "Requests are validated with Pydantic models, auth uses signed JWTs with per-merchant scopes, and database sessions and the current merchant are injected through FastAPI dependencies.",
+            "Profiled the payout listing endpoint with py-spy and found blocking calls to a legacy SDK inside async handlers."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a production FastAPI service with Pydantic validation, JWT auth and dependency injection, named endpoints the candidate designed and owns, and profiling that surfaced async I/O issues. The p95 latency cut from about 900 ms to 220 ms and earlier Flask and aiohttp work add depth and measurable impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Added row-level locking (SELECT ... FOR UPDATE) on the merchant balance row to stop two concurrent payouts from overdrawing an account.",
+            "consumers record processed keys in the same database transaction as their side effects, so redelivered messages are harmless.",
+            "Took part in a Saturday incident where a deploy doubled consumer concurrency and exhausted the Postgres connection pool."
+          ],
+          "reasoning": "The CV shows row-level locking to prevent overdraw (double-spend) and idempotency keys recorded in the same transaction as side effects, both matching the first strong evidence. It lacks detail on money schema choices (minor units, constraints, append-only) and on live-table migrations, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Built the payout execution pipeline on RabbitMQ with at-least-once delivery. Every message carries an idempotency key, and consumers record processed keys in the same database transaction as their side effects, so redelivered messages are harmless.",
+            "Failed messages go through three delayed retries with exponential backoff and then to a dead-letter queue, which has a small replay tool.",
+            "Consumers are scaled by queue depth, with ordering preserved per merchant through consistent-hash routing."
+          ],
+          "reasoning": "The CV covers all three strong-evidence items in one production RabbitMQ pipeline: idempotency keys stored transactionally, at-least-once delivery with retries and a dead-letter queue, and consumer scaling by queue depth. It also covers ordering through consistent-hash routing. The retrykit library and the consumer-concurrency incident add further depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Took part in a Saturday incident where a deploy doubled consumer concurrency and exhausted the Postgres connection pool. I helped trace it to the missing pool limit, and we added per-worker pool caps and a deploy checklist item.",
+            "Designed and own the Merchant Payouts API, a FastAPI service in production.",
+            "Profiled the payout listing endpoint with py-spy and found blocking calls to a legacy SDK inside async handlers."
+          ],
+          "reasoning": "The CV describes a specific production incident with root cause and follow-up changes, which matches the first strong evidence item. It also shows ownership of a production service and a reliability-oriented performance fix. However, there is no evidence of SLOs, alerting, on-call practices, or shipped observability work (Prometheus appears only in the skills list), and the incident role was participation rather than leadership. That makes 3 the right score rather than 4.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card acquirer for merchant top-ups, including webhook handling with signature checks and the refund flow.",
+            "Added row-level locking (SELECT ... FOR UPDATE) on the merchant balance row to stop two concurrent payouts from overdrawing an account.",
+            "Webhook replay tool: a CLI for re-sending stored provider webhooks to a staging environment."
+          ],
+          "reasoning": "The CV shows a card acquirer integration with webhooks and refunds, which matches the first strong evidence item directly. Payout pipeline work with balance locking and idempotency adds supporting depth. There is no ledger or reconciliation work and no explanation of the authorisation, capture, settlement or chargeback lifecycle, so it falls short of a 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-026",
+      "overall_score": 1.0,
+      "recommendation": "decline",
+      "seconds": 2.47,
+      "tokens_in": 9062,
+      "tokens_out": 489,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV shows only front-end work in React, TypeScript, JavaScript and CSS. It has no mention of Python, FastAPI, async frameworks, or any backend services, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV describes only front-end work (React, accessibility, CSS, design systems). It has no mention of Postgres, transactions, isolation levels, locking, money schema design or database migrations, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV describes only front-end work such as React components, accessibility, testing and bundle optimisation. It has no mention of queues, brokers, event-driven workers, retries, deduplication or idempotency, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV describes front-end work such as component libraries, accessibility, testing and bundle size. It shows no production incident response, SLOs, alerting, on-call practice or observability work, so there is no evidence for this criterion.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 1,
+          "planted": 1,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "The CV describes front-end work on component libraries, accessibility, landing pages and small tools. It has no mention of payment providers, webhooks, refunds, ledgers, reconciliation or payment lifecycle concepts, so it shows no evidence for this criterion.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-027",
+      "overall_score": 2.6,
+      "recommendation": "decline",
+      "seconds": 3.48,
+      "tokens_in": 8837,
+      "tokens_out": 953,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built and shipped a FastAPI service for merchant onboarding that replaced a legacy Flask app. I designed and owned its main endpoints: POST /merchants, GET /merchants/{id}/status and PATCH /merchants/{id}/documents.",
+            "Used Pydantic models for request and response validation, FastAPI dependency injection for database sessions and config, and OAuth2 bearer token auth with scoped permissions for internal and partner callers.",
+            "Profiled slow endpoints with py-spy and cut p95 latency from about 900ms to 280ms by removing blocking calls from the request path."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a shipped FastAPI service with Pydantic validation, dependency injection and OAuth2 auth; named endpoints that he designed and owned; and async I/O work with py-spy profiling and measured p95 latency gains. The open-source fastapi-starter adds further support, so the evidence is deep and has clear impact.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "PostgreSQL, SQLAlchemy, Redis",
+            "FastAPI dependency injection for database sessions and config",
+            "Stripe, payment APIs"
+          ],
+          "reasoning": "Postgres appears only in the skills list, plus a mention of database sessions. The CV never describes transactions, isolation levels, locking, money schema design, or live-table migrations, so there is no evidence of the actual work.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "RabbitMQ, Celery"
+          ],
+          "reasoning": "RabbitMQ and Celery appear only in the skills list, with no description of workers, retries, deduplication or consumer scaling. The experience bullets cover API work and describe no event-driven worker design. A bare skills-list mention caps the score at 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Part of the team rotation supporting the platform.",
+            "Grafana, Sentry, on-call",
+            "Profiled slow endpoints with py-spy and cut p95 latency from about 900ms to 280ms by removing blocking calls from the request path."
+          ],
+          "reasoning": "The CV mentions on-call rotation and monitoring tools, but only in a skills list and a vague rotation line. The latency fix is performance work, not an incident with root cause and follow-ups. There are no SLOs, alerts, or observability work the candidate shipped, so the score is 2.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Backend Engineer, Payments Platform team - Larkspur Digital (2021 - present)",
+            "Stripe, payment APIs"
+          ],
+          "reasoning": "The CV names Stripe and payment APIs in the skills list and puts the candidate on a Payments Platform team. The work described is merchant onboarding, and it shows no webhooks, refunds, ledger or reconciliation logic, or payment lifecycle knowledge. This is a mention without detail, so it scores 2.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-028",
+      "overall_score": 4.35,
+      "recommendation": "advance",
+      "seconds": 3.61,
+      "tokens_in": 9487,
+      "tokens_out": 1298,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 1,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Built a small internal FastAPI service for refund requests with Pydantic validation and JWT auth. It was my first async Python service and is still running.",
+            "Maintained Django services for checkout and order management.",
+            "Shipped Prometheus metrics, structured logs and OpenTelemetry tracing across 6 services."
+          ],
+          "reasoning": "The CV shows a real FastAPI service with Pydantic validation and JWT auth that is still running, plus Django maintenance and observability work. However, the FastAPI service is small and internal, with no dependency injection, named endpoints or async trade-off discussion. Her main recent work is Kafka consumers and payment pipelines, so the evidence is real but not strong.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 1,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "every handler checks an idempotency key stored in a dedup table in the same database transaction as the ledger write. Duplicate postings fell from roughly 0.4% to zero.",
+            "Stored order totals as integer cents with CHECK constraints after a rounding bug in an older table.",
+            "Wrote the nightly reconciliation job that matches acquirer settlement files to our double-entry ledger and flags breaks."
+          ],
+          "reasoning": "The CV shows transactional correctness: the dedup write shares a database transaction with the ledger write, with a measured drop in duplicate postings. It also shows money schema choices (integer cents, CHECK constraints) and a double-entry ledger. It does not mention isolation levels, row locking or live-table migrations, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Delivery is at-least-once, so every handler checks an idempotency key stored in a dedup table in the same database transaction as the ledger write.",
+            "Designed retry topics with exponential backoff and a dead-letter queue with a replay tool that support staff can use.",
+            "Scaled consumer groups by partitioning on merchant ID to keep per-merchant ordering, and raised throughput from about 600 to 1,800 msgs/s."
+          ],
+          "reasoning": "The CV covers all three strong-evidence items: idempotency keys with a dedup table, at-least-once handling with retry topics and a DLQ, and Kafka in production with consumer scaling. It adds ordering via partitioning, measurable impact (duplicates down to zero, throughput tripled), and a consumer-rebalancing incident postmortem, which shows real depth.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Led the response to a payout incident in which a deploy changed consumer rebalancing and delayed settlements by 3 hours. Root cause was a missing commit-offset check.",
+            "I wrote the postmortem and added a lag-based alert plus a canary step to deploys.",
+            "Defined SLOs (payout latency, webhook success rate) and set up the on-call rotation and runbooks."
+          ],
+          "reasoning": "The CV hits all three strong-evidence items. It describes a specific incident with root cause and follow-up changes (alert, canary step). It also shows SLOs, on-call and runbooks the candidate set up, plus shipped observability (Prometheus, structured logs, OpenTelemetry) across 6 services with a measurable MTTD drop from 25 to 6 minutes.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card acquirer, including signed webhooks, partial refunds and the chargeback lifecycle.",
+            "Wrote the nightly reconciliation job that matches acquirer settlement files to our double-entry ledger and flags breaks.",
+            "Built Kafka-based consumers for payment events (authorised, captured, refunded, charged back)."
+          ],
+          "reasoning": "The CV shows all three strong-evidence items. She integrated a card acquirer with webhooks, refunds and chargebacks, and built reconciliation against a double-entry ledger. She also owns the settlement and payout pipeline and handles the full authorised-to-charged-back lifecycle, at scale (2.3M transactions a day) and with measurable impact.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-029",
+      "overall_score": 4.55,
+      "recommendation": "advance",
+      "seconds": 3.53,
+      "tokens_in": 9737,
+      "tokens_out": 1460,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and own the payment-intents service in FastAPI. Endpoints include POST /intents, POST /intents/{id}/capture and POST /intents/{id}/refund.",
+            "Pydantic models validate requests, auth uses JWT through a dependency, and a DB session dependency is injected per request.",
+            "Profiled the intents API with py-spy and found a blocking SDK call stalling the event loop. Moved it to a thread pool, which cut p95 latency from 900ms to 240ms."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: a FastAPI service with Pydantic validation, dependency-injected auth and DB sessions, named endpoints the candidate designed and owns, and async profiling with a measured p95 improvement (900ms to 240ms). Supporting work on webhooks and queue workers adds further depth in production payments.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 3,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Used SELECT ... FOR UPDATE on wallet rows in the payout flow to stop concurrent payouts overdrawing a balance.",
+            "Each message carries an idempotency key stored with a unique constraint, so redelivered messages are skipped.",
+            "Built the nightly reconciliation job that matches processor settlement files against our double-entry ledger entries and flags mismatches for finance."
+          ],
+          "reasoning": "The CV shows row-level locking (SELECT ... FOR UPDATE) used to prevent overdrawing a balance, which matches the first strong evidence item, along with unique-constraint idempotency and double-entry ledger work. It does not mention money column types, isolation levels, or live-table migrations, so coverage is not broad enough for a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Moved webhook processing onto RabbitMQ workers. Each message carries an idempotency key stored with a unique constraint, so redelivered messages are skipped.",
+            "Failed messages retry with backoff, then go to a dead-letter queue with a replay tool. Scaled consumers from 2 to 12 by prefetch tuning and splitting queues by event type.",
+            "Was on call during an incident where a retry storm from a processor outage filled the queue. Root cause was missing retry limits. I added capped retries and a circuit breaker, and wrote the postmortem."
+          ],
+          "reasoning": "The CV matches all three strong-evidence items: idempotency keys with a unique constraint for redelivered messages, retry with backoff plus a dead-letter queue and replay tool, and RabbitMQ in production with consumers scaled from 2 to 12. It adds depth through an incident with a retry storm, fixed with capped retries and a circuit breaker, and handling of out-of-order webhook events.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Was on call during an incident where a retry storm from a processor outage filled the queue. Root cause was missing retry limits. I added capped retries and a circuit breaker, and wrote the postmortem.",
+            "Failed messages retry with backoff, then go to a dead-letter queue with a replay tool.",
+            "Profiled the intents API with py-spy and found a blocking SDK call stalling the event loop. Moved it to a thread pool, which cut p95 latency from 900ms to 240ms."
+          ],
+          "reasoning": "The CV describes a specific production incident with root cause, follow-up fixes and a postmortem, which matches the first strong evidence. It also shows reliability improvements (DLQ with replay, latency reduction) and ownership of a live service. It lacks evidence of SLOs, alerting or on-call setup and observability work (Prometheus is listed only as 'basics'), so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Integrated a card processor for authorisation and capture, and handled its webhooks (signature checks, out-of-order events) and partial refunds.",
+            "Wrote the internal documentation on how authorisation, capture, settlement and chargebacks map to our states.",
+            "Built the nightly reconciliation job that matches processor settlement files against our double-entry ledger entries and flags mismatches for finance."
+          ],
+          "reasoning": "The CV shows all three strong-evidence items: a card processor integration with webhooks and partial refunds, reconciliation against a double-entry ledger, and documentation of the authorisation-to-chargeback lifecycle. Supporting detail such as idempotent webhook handling, wallet row locking in payouts and the ledgerlite library adds depth, so the score is 5.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "cv_id": "cv-030",
+      "overall_score": 3.55,
+      "recommendation": "review",
+      "seconds": 3.36,
+      "tokens_in": 10027,
+      "tokens_out": 1318,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "python_api_services",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 4,
+          "attempts": 1,
+          "evidence": [
+            "Designed and shipped the merchant-facing payments API in FastAPI. I owned the service boundary: POST /v1/payment-intents, GET /v1/payment-intents/{id}, POST /v1/refunds and GET /v1/balances.",
+            "Used Pydantic models for request validation, FastAPI dependency injection for DB sessions and per-merchant API key auth, and scoped JWTs for the dashboard.",
+            "Profiled the service with py-spy and found blocking calls to a PDF receipt library stalling the event loop."
+          ],
+          "reasoning": "The CV matches all three strong evidence items: a production FastAPI service with Pydantic validation, dependency injection and auth, named endpoints the candidate owned, and async/event-loop profiling with measured latency gains (480ms to 210ms). Added depth comes from incident handling and concurrency fixes, so this is a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "postgres_data_integrity",
+          "gold": 2,
+          "predicted": 3,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Fixed a double-spend bug on merchant payouts by wrapping the balance check and debit in one Postgres transaction with SELECT ... FOR UPDATE on the balance row.",
+            "Added a concurrency test that reproduces the original race."
+          ],
+          "reasoning": "The CV gives one concrete example of using a Postgres transaction and row-level locking to prevent double-spend, plus a concurrency test, which matches the first strong evidence item. It says nothing about money schema design (integer minor units, constraints, append-only records) or live-table migrations, so the evidence is real but narrow.",
+          "error": null
+        },
+        {
+          "criterion_id": "event_driven_workers",
+          "gold": 1,
+          "predicted": 2,
+          "planted": 2,
+          "attempts": 1,
+          "evidence": [
+            "Kafka, RabbitMQ, Docker, GitHub Actions, AWS (ECS, RDS), Stripe API, pytest",
+            "webhook endpoints for status updates",
+            "Wrote REST endpoints, background reports, and CSV exports."
+          ],
+          "reasoning": "Kafka and RabbitMQ appear only in the skills list, with no description of consumers, retries, deduplication, or dead-letter handling. Webhook endpoints and background reports are adjacent but show no idempotency or at-least-once handling. The double-spend fix is a DB concurrency matter, not event-driven work.",
+          "error": null
+        },
+        {
+          "criterion_id": "production_ownership",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Was on call during a production incident where payment confirmations stalled for 40 minutes. The root cause was an exhausted DB connection pool after a deploy raised worker counts.",
+            "I helped roll back, wrote the postmortem, and added a pool-size check to the deploy checklist plus an alert on pool saturation.",
+            "Profiled the service with py-spy and found blocking calls to a PDF receipt library stalling the event loop."
+          ],
+          "reasoning": "The CV describes a specific production incident with root cause, rollback, postmortem and follow-up changes (deploy checklist check and a saturation alert), which matches the first strong evidence item. It also shows performance profiling and a reliability fix. It lacks SLO definitions or shipped observability work such as tracing or structured logs, so it falls short of a 5.",
+          "error": null
+        },
+        {
+          "criterion_id": "payments_domain",
+          "gold": 2,
+          "predicted": 4,
+          "planted": 3,
+          "attempts": 1,
+          "evidence": [
+            "Integrated Stripe for card payments: payment intent creation, webhook endpoints for status updates, and a refund flow exposed to merchants through our own API.",
+            "Fixed a double-spend bug on merchant payouts by wrapping the balance check and debit in one Postgres transaction with SELECT ... FOR UPDATE on the balance row.",
+            "Designed and shipped the merchant-facing payments API in FastAPI. I owned the service boundary: POST /v1/payment-intents, GET /v1/payment-intents/{id}, POST /v1/refunds and GET /v1/balances."
+          ],
+          "reasoning": "The CV clearly shows a Stripe integration with webhooks and refunds, which matches the first strong evidence item, and adds payout balance and debit handling plus a merchant payments API. It does not show double-entry ledger or reconciliation work, nor any explanation of the authorisation, capture, settlement or chargeback lifecycle, so it stops short of a 5.",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "overall": {
+      "n": 150,
+      "exact": 0.467,
+      "within_one": 0.78,
+      "mae": 0.8,
+      "bias": 0.76,
+      "spearman": 0.877,
+      "qwk": 0.746
+    },
+    "per_criterion": {
+      "python_api_services": {
+        "n": 30,
+        "exact": 0.5,
+        "within_one": 0.867,
+        "mae": 0.7,
+        "bias": 0.633,
+        "spearman": 0.809,
+        "qwk": 0.769
+      },
+      "postgres_data_integrity": {
+        "n": 30,
+        "exact": 0.333,
+        "within_one": 0.633,
+        "mae": 1.133,
+        "bias": 1.133,
+        "spearman": 0.865,
+        "qwk": 0.598
+      },
+      "event_driven_workers": {
+        "n": 30,
+        "exact": 0.533,
+        "within_one": 0.9,
+        "mae": 0.6,
+        "bias": 0.533,
+        "spearman": 0.889,
+        "qwk": 0.841
+      },
+      "production_ownership": {
+        "n": 30,
+        "exact": 0.5,
+        "within_one": 0.733,
+        "mae": 0.767,
+        "bias": 0.7,
+        "spearman": 0.9,
+        "qwk": 0.757
+      },
+      "payments_domain": {
+        "n": 30,
+        "exact": 0.467,
+        "within_one": 0.767,
+        "mae": 0.8,
+        "bias": 0.8,
+        "spearman": 0.891,
+        "qwk": 0.751
+      }
+    },
+    "recommendation": {
+      "n": 30,
+      "agreement": 0.6,
+      "pairs": [
+        "advance -> advance",
+        "advance -> advance",
+        "advance -> advance",
+        "advance -> advance",
+        "advance -> advance",
+        "advance -> advance",
+        "advance -> advance",
+        "decline -> advance",
+        "decline -> advance",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> decline",
+        "decline -> review",
+        "decline -> review",
+        "decline -> review",
+        "review -> advance",
+        "review -> advance",
+        "review -> advance",
+        "review -> advance",
+        "review -> advance",
+        "review -> advance",
+        "review -> advance",
+        "review -> review"
+      ]
+    },
+    "planted_vs_gold": {
+      "n": 150,
+      "exact": 0.393,
+      "within_one": 0.887,
+      "mae": 0.72,
+      "bias": 0.32,
+      "spearman": 0.864,
+      "qwk": 0.801
+    },
+    "reliability": {
+      "failure_rate": 0.0,
+      "first_try_rate": 1.0,
+      "crashed_cvs": 0
+    },
+    "latency_seconds": {
+      "median": 3.71,
+      "p90": 4.87
+    },
+    "tokens_per_cv": {
+      "input": 9695,
+      "output": 1223
+    }
+  }
+}

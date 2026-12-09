@@ -49,7 +49,7 @@ def git_info() -> dict[str, str]:
 
     return {
         "commit": git("rev-parse", "--short", "HEAD"),
-        "dirty": str(bool(git("status", "--porcelain"))),
+        "dirty": str(bool(git("status", "--porcelain", "--untracked-files=no"))),
     }
 
 
