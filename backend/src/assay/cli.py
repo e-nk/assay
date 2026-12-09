@@ -346,6 +346,7 @@ def eval_smoke(
         raise typer.Exit(code=1)
     typer.echo("\nAll gates passed.")
 
+
 @app.command("export-openapi")
 def export_openapi(
     out: Annotated[Path, typer.Option(help="Where to write the schema.")] = Path(
