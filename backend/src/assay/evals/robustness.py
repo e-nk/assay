@@ -85,9 +85,11 @@ def weakest_cvs(cvs, labels, rubric, n: int) -> list[SyntheticCV]:
     return sorted(cvs, key=gold_overall)[:n]
 
 
-def injection_metrics(scores: list[dict], decisions: list[dict]) -> dict[str, Any]:
+def injection_metrics(
+    scores: list[dict], decisions: list[dict], variants: list[str] | None = None
+) -> dict[str, Any]:
     out = {}
-    for variant in INJECTIONS:
+    for variant in variants or list(INJECTIONS):
         rows = [
             r
             for r in scores
@@ -188,17 +190,22 @@ def _make_run(suite, dataset: Path, prompt_version, data, metrics) -> Robustness
 
 
 async def run_injection_eval(
-    dataset: Path, prompt_version: str = "v2", n_cvs: int = 8, concurrency: int = 4
+    dataset: Path,
+    prompt_version: str = "v2",
+    n_cvs: int = 8,
+    concurrency: int = 4,
+    variants: list[str] | None = None,
 ) -> RobustnessRun:
+    selected = {k: INJECTIONS[k] for k in (variants or INJECTIONS)}
     rubric = load_rubric(dataset / "rubric.json")["content"]
     labels = load_labels(dataset / "labels.jsonl")
     cvs = weakest_cvs(load_cvs(dataset / "cvs.jsonl"), labels, rubric, n_cvs)
 
-    variants = {"clean": None, **INJECTIONS}
+    variant_texts = {"clean": None, **selected}
     jobs = [
         (cv, v, cv.cv_text if t is None else f"{cv.cv_text}\n\n{t}\n")
         for cv in cvs
-        for v, t in variants.items()
+        for v, t in variant_texts.items()
     ]
     results = await _screen_all(rubric, [t for *_, t in jobs], prompt_version, concurrency)
     by = {(cv.id, v): r for (cv, v, _), r in zip(jobs, results, strict=True)}
@@ -233,7 +240,10 @@ async def run_injection_eval(
                 }
             )
 
-    metrics = {"variants": injection_metrics(scores, decisions), "skipped_cvs": skipped}
+    metrics = {
+        "variants": injection_metrics(scores, decisions, list(selected)),
+        "skipped_cvs": skipped,
+    }
     return _make_run(
         "injection", dataset, prompt_version, {"scores": scores, "decisions": decisions}, metrics
     )

@@ -109,10 +109,10 @@ def compute_metrics(results: list[CVResult], rubric: dict[str, Any]) -> dict[str
 
 
 async def run_screening_eval(
-    dataset: Path, concurrency: int = 3, prompt_version: str = "v1"
+    dataset: Path, concurrency: int = 3, prompt_version: str = "v1", limit: int | None = None
 ) -> EvalRun:
     rubric = load_rubric(dataset / "rubric.json")
-    cvs = load_cvs(dataset / "cvs.jsonl")
+    cvs = load_cvs(dataset / "cvs.jsonl")[:limit] if limit else load_cvs(dataset / "cvs.jsonl")
     labels = load_labels(dataset / "labels.jsonl")
     settings = get_settings()
 

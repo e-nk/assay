@@ -12,6 +12,7 @@ from assay.agents.questions.bank import load_question_file, write_question_file
 from assay.agents.questions.generate import generate_all
 from assay.db.session import SessionLocal, engine
 from assay.evals.cv_generation import generate_cvs
+from assay.evals.gates import check_gates
 from assay.evals.report import compare_report, fairness_report, injection_report, screening_report
 from assay.evals.retrieval import evaluate, load_queries
 from assay.evals.robustness import run_fairness_eval, run_injection_eval
@@ -319,3 +320,28 @@ def eval_fairness(
     path = save_run(run, _runs_dir_for(dataset))
     typer.echo(fairness_report(run))
     typer.echo(f"\nSaved run to {path}")
+
+
+@app.command("eval-smoke")
+def eval_smoke(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    prompt: Annotated[str, typer.Option(help="Screener prompt version.")] = "v2",
+    cvs: Annotated[int, typer.Option(help="How many CVs to screen.")] = 10,
+) -> None:
+    """A small, fast eval for CI. Exits with code 1 if quality falls below the gates."""
+    screening = asyncio.run(run_screening_eval(dataset, prompt_version=prompt, limit=cvs))
+    injection = asyncio.run(run_injection_eval(dataset, prompt, n_cvs=3, variants=["direct"]))
+    save_run(screening)
+    save_run(injection)
+
+    typer.echo(screening_report(screening))
+    typer.echo("")
+    typer.echo(injection_report(injection))
+
+    problems = check_gates(screening.metrics, injection.metrics)
+    if problems:
+        typer.echo("\nGATES FAILED:")
+        for problem in problems:
+            typer.echo(f"  - {problem}")
+        raise typer.Exit(code=1)
+    typer.echo("\nAll gates passed.")

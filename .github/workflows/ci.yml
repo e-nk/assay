@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: assay
+          POSTGRES_PASSWORD: assay
+          POSTGRES_DB: assay
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U assay -d assay"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+asyncpg://assay:assay@localhost:5432/assay
+      TEST_DATABASE_URL: postgresql+asyncpg://assay:assay@localhost:5432/assay_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - name: Create the test database
+        run: PGPASSWORD=assay psql -h localhost -U assay -d assay -c "CREATE DATABASE assay_test;"
+      - run: uv run pytest -q
+      - name: Start the real app and check it is ready
+        run: |
+          uv run alembic upgrade head
+          uv run procrastinate --app=assay.worker.app.app schema --apply
+          uv run uvicorn assay.main:app --port 8000 &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:8000/api/health/ready && exit 0
+            sleep 1
+          done
+          echo "App did not become ready in 30 seconds"
+          exit 1
+
+  evals:
+    needs: test
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'run-evals')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      AGENT_MODEL: claude-sonnet-5-5
+      STRUCTURED_OUTPUT_METHOD: json_schema
+      DATABASE_URL: postgresql+asyncpg://unused:unused@localhost:5432/unused
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run assay eval-smoke
+      - name: Keep the run files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-runs
+          path: evals/runs/
