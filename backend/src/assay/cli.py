@@ -1,10 +1,10 @@
 import asyncio
 import json
 import uuid
-import click
 from pathlib import Path
 from typing import Annotated
 
+import click
 import typer
 
 from assay.agents.embeddings import get_embeddings
@@ -12,8 +12,18 @@ from assay.agents.questions.bank import load_question_file, write_question_file
 from assay.agents.questions.generate import generate_all
 from assay.db.session import SessionLocal, engine
 from assay.evals.cv_generation import generate_cvs
+from assay.evals.report import compare_report, screening_report
 from assay.evals.retrieval import evaluate, load_queries
-from assay.evals.screening_data import append_label, load_cvs, load_labels, load_rubric, write_cvs
+from assay.evals.runs import load_run, save_run
+from assay.evals.screening_data import (
+    SyntheticCV,
+    append_label,
+    load_cvs,
+    load_labels,
+    load_rubric,
+    write_cvs,
+)
+from assay.evals.screening_eval import run_screening_eval
 from assay.services.questions import SeedReport, seed_questions
 from assay.services.screenings import approved_rubric
 
@@ -162,3 +172,46 @@ def label_screening(
             note = typer.prompt("Note (optional)", default="", show_default=False)
             append_label(labels_path, cv.id, c["id"], int(answer), note)
             typer.echo("")
+
+
+@app.command("eval-screening")
+def eval_screening(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    concurrency: Annotated[int, typer.Option(help="CVs screened at once.")] = 3,
+) -> None:
+    """Run the screener over a labelled dataset and measure agreement with the gold labels."""
+    run = asyncio.run(run_screening_eval(dataset, concurrency))
+    path = save_run(run)
+    typer.echo(screening_report(run))
+    typer.echo(f"\nSaved run to {path}")
+    if run.git["dirty"] == "True":
+        typer.echo("Warning: uncommitted changes. Commit before running evals you will write up.")
+
+
+@app.command("eval-compare")
+def eval_compare(
+    run_a: Annotated[Path, typer.Argument(help="The baseline run file.")],
+    run_b: Annotated[Path, typer.Argument(help="The run to compare against it.")],
+) -> None:
+    """Compare two saved eval runs side by side."""
+    typer.echo(compare_report(load_run(run_a), load_run(run_b)))
+
+
+@app.command("import-cvs")
+def import_cvs(
+    source: Annotated[Path, typer.Argument(help="Folder of .txt CV files.")],
+    dataset: Annotated[Path, typer.Option(help="Dataset folder to create or extend.")],
+    rubric: Annotated[Path, typer.Option(help="rubric.json to copy in.")] = (
+        DEFAULT_SCREENING_SET / "rubric.json"
+    ),
+) -> None:
+    """Turn a folder of real CVs into a dataset you can label and evaluate."""
+    existing = {cv.id: cv for cv in load_cvs(dataset / "cvs.jsonl")}
+    for file in sorted(source.glob("*.txt")):
+        cv_id = f"real-{file.stem}"
+        if cv_id not in existing:
+            existing[cv_id] = SyntheticCV(id=cv_id, name="", planted={}, cv_text=file.read_text())
+    write_cvs(dataset / "cvs.jsonl", list(existing.values()))
+    (dataset / "rubric.json").write_text(rubric.read_text())
+    typer.echo(f"{len(existing)} CVs in {dataset}.")
+    typer.echo(f"Label them with: assay label-screening --dataset {dataset}")
