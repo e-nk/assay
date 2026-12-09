@@ -1,6 +1,8 @@
 import pytest
+from langchain_core.messages import AIMessage
 from pydantic import ValidationError
 
+from assay.agents.models import raw_output_args
 from assay.agents.screener import graph as screener_graph
 from assay.agents.screener.evidence import find_missing_quotes
 from assay.agents.screener.schemas import CriterionScore
@@ -102,3 +104,19 @@ async def test_graph_scores_every_criterion_in_parallel(monkeypatch):
     assert sorted(seen) == ["databases", "production", "python_apis"]
     assert len(result["scores"]) == 3
     assert result["overall_score"] == 4.0
+
+
+def test_fan_out_carries_the_prompt_version():
+    sends = screener_graph.fan_out({"rubric": RUBRIC, "cv_text": CV, "prompt_version": "v2"})
+
+    assert {s.arg["prompt_version"] for s in sends} == {"v2"}
+
+
+def test_raw_output_from_a_tool_call():
+    raw = AIMessage(content="", tool_calls=[{"name": "x", "args": {"score": 3}, "id": "1"}])
+
+    assert raw_output_args(raw) == {"score": 3}
+
+
+def test_raw_output_from_json_text():
+    assert raw_output_args(AIMessage(content='{"score": 3}')) == {"score": 3}

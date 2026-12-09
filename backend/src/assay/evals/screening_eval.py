@@ -8,19 +8,23 @@ from typing import Any
 from langchain_core.callbacks import get_usage_metadata_callback
 
 from assay.agents.screener.graph import build_screening_graph, recommend
-from assay.agents.screener.prompts import SYSTEM_PROMPT
+from assay.agents.screener.prompts import PROMPTS
 from assay.core.config import get_settings
 from assay.evals.metrics import agreement, latency_summary
 from assay.evals.runs import CriterionResult, CVResult, EvalRun, git_info
 from assay.evals.screening_data import SyntheticCV, load_cvs, load_labels, load_rubric
 
 
-async def _screen_one(graph, rubric, cv: SyntheticCV, labels, limit) -> CVResult:
+async def _screen_one(
+    graph, rubric, cv: SyntheticCV, labels, limit, prompt_version: str
+) -> CVResult:
     async with limit:
         started = time.perf_counter()
         with get_usage_metadata_callback() as usage:
             try:
-                result = await graph.ainvoke({"rubric": rubric, "cv_text": cv.cv_text})
+                result = await graph.ainvoke(
+                    {"rubric": rubric, "cv_text": cv.cv_text, "prompt_version": prompt_version}
+                )
                 error = None
             except Exception as exc:
                 result, error = None, f"{type(exc).__name__}: {exc}"
@@ -104,7 +108,9 @@ def compute_metrics(results: list[CVResult], rubric: dict[str, Any]) -> dict[str
     }
 
 
-async def run_screening_eval(dataset: Path, concurrency: int = 3) -> EvalRun:
+async def run_screening_eval(
+    dataset: Path, concurrency: int = 3, prompt_version: str = "v1"
+) -> EvalRun:
     rubric = load_rubric(dataset / "rubric.json")
     cvs = load_cvs(dataset / "cvs.jsonl")
     labels = load_labels(dataset / "labels.jsonl")
@@ -113,12 +119,12 @@ async def run_screening_eval(dataset: Path, concurrency: int = 3) -> EvalRun:
     graph = build_screening_graph()
     limit = asyncio.Semaphore(concurrency)
     results = await asyncio.gather(
-        *(_screen_one(graph, rubric["content"], cv, labels, limit) for cv in cvs)
+        *(_screen_one(graph, rubric["content"], cv, labels, limit, prompt_version) for cv in cvs)
     )
 
     created = datetime.now(UTC)
     run = EvalRun(
-        id=f"{created:%Y%m%d-%H%M%S}-screening-{settings.agent_model}",
+        id=f"{created:%Y%m%d-%H%M%S}-screening-{settings.agent_model}-{prompt_version}",
         suite="screening",
         dataset=str(dataset),
         created_at=created,
@@ -126,9 +132,11 @@ async def run_screening_eval(dataset: Path, concurrency: int = 3) -> EvalRun:
         config={
             "model": settings.agent_model,
             "provider": settings.agent_provider,
+            "structured_output_method": settings.structured_output_method,
+            "prompt_version": prompt_version,
+            "prompt_sha": hashlib.sha256(PROMPTS[prompt_version].encode()).hexdigest()[:12],
             "rubric_id": rubric["rubric_id"],
             "rubric_version": rubric["version"],
-            "prompt_sha": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:12],
             "concurrency": concurrency,
         },
         results=list(results),

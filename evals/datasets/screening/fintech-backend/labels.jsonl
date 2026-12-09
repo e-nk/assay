@@ -148,3 +148,10 @@
 {"cv_id":"cv-030","criterion_id":"event_driven_workers","score":1,"note":"","labelled_at":"2026-12-09T01:41:10.494851Z"}
 {"cv_id":"cv-030","criterion_id":"production_ownership","score":2,"note":"","labelled_at":"2026-12-09T01:42:23.514500Z"}
 {"cv_id":"cv-030","criterion_id":"payments_domain","score":2,"note":"","labelled_at":"2026-12-09T01:43:50.468623Z"}
+{"cv_id":"cv-002","criterion_id":"payments_domain","score":5,"note":"audit: ","adjudicated":false,"labelled_at":"2026-12-09T02:28:44.537225Z"}
+{"cv_id":"cv-007","criterion_id":"payments_domain","score":5,"note":"audit: ","adjudicated":false,"labelled_at":"2026-12-09T02:29:18.648878Z"}
+{"cv_id":"cv-008","criterion_id":"python_api_services","score":5,"note":"audit: ","adjudicated":false,"labelled_at":"2026-12-09T02:29:52.880720Z"}
+{"cv_id":"cv-002","criterion_id":"payments_domain","score":5,"note":"missed the reconciliation evidence","adjudicated":true,"labelled_at":"2026-12-09T02:31:09.714605Z"}
+{"cv_id":"cv-007","criterion_id":"payments_domain","score":5,"note":"overlooked; tired","adjudicated":true,"labelled_at":"2026-12-09T02:31:32.054469Z"}
+{"cv_id":"cv-008","criterion_id":"python_api_services","score":5,"note":"pressed 1 by mistake","adjudicated":true,"labelled_at":"2026-12-09T02:31:58.039126Z"}
+{"cv_id":"cv-018","criterion_id":"postgres_data_integrity","score":3,"note":"missed FOR UPDATE and CHECK evidence","adjudicated":true,"labelled_at":"2026-12-09T02:33:09.319863Z"}

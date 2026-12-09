@@ -2,7 +2,7 @@ from typing import Any
 
 from assay.agents.interviewer.prompts import build_assess_messages
 from assay.agents.interviewer.schemas import AnswerAssessment
-from assay.agents.models import get_agent_model
+from assay.agents.models import get_structured_model, raw_output_args
 from assay.agents.screener.evidence import find_missing_quotes
 
 MIN_ANSWER_CHARS = 20
@@ -26,11 +26,7 @@ async def assess_answer(
     if len(answer.strip()) < MIN_ANSWER_CHARS:
         return _empty("No substantive answer.")
 
-    model = (
-        get_agent_model()
-        .with_structured_output(AnswerAssessment, include_raw=True)
-        .with_retry(stop_after_attempt=3)
-    )
+    model = get_structured_model(AnswerAssessment).with_retry(stop_after_attempt=3)
     last_output: dict[str, Any] | None = None
     last_error: str | None = None
 
@@ -38,7 +34,7 @@ async def assess_answer(
         messages = build_assess_messages(question, criterion, answer, last_output, last_error)
         result = await model.ainvoke(messages)
         raw = result["raw"]
-        last_output = raw.tool_calls[0]["args"] if raw.tool_calls else None
+        last_output = raw_output_args(raw)
 
         if result["parsing_error"] is not None:
             last_error = str(result["parsing_error"])

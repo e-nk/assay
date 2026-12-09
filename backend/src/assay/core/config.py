@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     agent_model: str = "claude-haiku-5-5"
     voyage_api_key: SecretStr | None = None
     embedding_model: str = "voyage-4-lite"
+    screener_prompt_version: str = "v1"
+    structured_output_method: Literal["function_calling", "json_schema"] = "function_calling"
 
     @property
     def psycopg_database_url(self) -> str:

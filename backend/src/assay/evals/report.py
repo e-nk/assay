@@ -62,9 +62,9 @@ def compare_report(a: EvalRun, b: EvalRun) -> str:
         ("Input tokens per CV", ("tokens_per_cv", "input")),
     ]
     lines = [
-        f"| Metric | A: {a.config['model']} ({a.git['commit']}) | "
-        f"B: {b.config['model']} ({b.git['commit']}) | Change |",
-        "| --- | --- | --- | --- |",
+        f"| Metric | A: {a.config['model']} {a.config.get('prompt_version', 'v1')} "
+        f"({a.git['commit']}) | B: {b.config['model']} {b.config.get('prompt_version', 'v1')} "
+        f"({b.git['commit']}) | Change |",
     ]
     for name, path in rows:
         va, vb = get(a, *path), get(b, *path)

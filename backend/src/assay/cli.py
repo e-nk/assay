@@ -21,9 +21,10 @@ from assay.evals.screening_data import (
     load_cvs,
     load_labels,
     load_rubric,
+    suspicious_labels,
     write_cvs,
 )
-from assay.evals.screening_eval import run_screening_eval
+from assay.evals.screening_eval import compute_metrics, run_screening_eval
 from assay.services.questions import SeedReport, seed_questions
 from assay.services.screenings import approved_rubric
 
@@ -178,9 +179,10 @@ def label_screening(
 def eval_screening(
     dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
     concurrency: Annotated[int, typer.Option(help="CVs screened at once.")] = 3,
+    prompt: Annotated[str, typer.Option(help="Screener prompt version.")] = "v1",
 ) -> None:
     """Run the screener over a labelled dataset and measure agreement with the gold labels."""
-    run = asyncio.run(run_screening_eval(dataset, concurrency))
+    run = asyncio.run(run_screening_eval(dataset, concurrency, prompt))
     path = save_run(run)
     typer.echo(screening_report(run))
     typer.echo(f"\nSaved run to {path}")
@@ -215,3 +217,70 @@ def import_cvs(
     (dataset / "rubric.json").write_text(rubric.read_text())
     typer.echo(f"{len(existing)} CVs in {dataset}.")
     typer.echo(f"Label them with: assay label-screening --dataset {dataset}")
+
+
+def _show_criterion(c: dict) -> None:
+    typer.echo(f"--- {c['name']} ---\n{c['description']}")
+    typer.echo("Strong evidence: " + " | ".join(c["strong_evidence"]))
+    typer.echo("Weak signals: " + " | ".join(c.get("weak_signals", [])))
+
+
+@app.command("audit-labels")
+def audit_labels(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    gap: Annotated[int, typer.Option(help="Flag labels this far from the planted level.")] = 3,
+) -> None:
+    """Re-score labels that look like slips. Shows no screener output and no old score."""
+    rubric = load_rubric(dataset / "rubric.json")["content"]
+    criteria = {c["id"]: c for c in rubric["criteria"]}
+    cvs = {cv.id: cv for cv in load_cvs(dataset / "cvs.jsonl")}
+    labels_path = dataset / "labels.jsonl"
+    flagged = suspicious_labels(list(cvs.values()), load_labels(labels_path), gap)
+    typer.echo(f"{len(flagged)} labels to re-check. Enter 1-5, s to skip, q to quit.")
+
+    for cv_id, criterion_id in flagged:
+        click.clear()
+        typer.echo(f"=== {cv_id} ===\n\n{cvs[cv_id].cv_text}\n")
+        _show_criterion(criteria[criterion_id])
+        answer = typer.prompt("Score").strip().lower()
+        if answer == "q":
+            return
+        if answer in {"1", "2", "3", "4", "5"}:
+            note = typer.prompt("Note (optional)", default="", show_default=False)
+            append_label(labels_path, cv_id, criterion_id, int(answer), f"audit: {note}")
+
+
+@app.command("relabel")
+def relabel(
+    cv_id: Annotated[str, typer.Argument()],
+    criterion_id: Annotated[str, typer.Argument()],
+    score: Annotated[int, typer.Argument(min=1, max=5)],
+    note: Annotated[str, typer.Option(help="Why the label changed.")] = "",
+    adjudicated: Annotated[
+        bool, typer.Option(help="Set this if you saw the screener's output for this item.")
+    ] = False,
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+) -> None:
+    """Correct one label. The old label stays in the file; the newest one counts."""
+    append_label(dataset / "labels.jsonl", cv_id, criterion_id, score, note, adjudicated)
+    typer.echo(f"Saved {cv_id} / {criterion_id} = {score}")
+
+
+@app.command("eval-rescore")
+def eval_rescore(
+    run_path: Annotated[Path, typer.Argument(help="A saved run file.")],
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+) -> None:
+    """Recompute a run's metrics against the current labels. No model calls."""
+    run = load_run(run_path)
+    labels = load_labels(dataset / "labels.jsonl")
+    rubric = load_rubric(dataset / "rubric.json")["content"]
+    for result in run.results:
+        for c in result.criteria:
+            label = labels.get((result.cv_id, c.criterion_id))
+            c.gold = label.score if label else None
+    run.metrics = compute_metrics(run.results, rubric)
+    run.id = f"{run.id}-rescored"
+    path = save_run(run)
+    typer.echo(screening_report(run))
+    typer.echo(f"\nSaved rescored run to {path}")

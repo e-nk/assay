@@ -3,7 +3,7 @@ from typing import Any, Literal, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
-from assay.agents.models import get_agent_model
+from assay.agents.models import get_structured_model, raw_output_args
 from assay.agents.rubric.prompts import build_draft_messages
 from assay.agents.rubric.schemas import Rubric
 
@@ -26,7 +26,7 @@ class RubricState(TypedDict, total=False):
 
 
 async def draft(state: RubricState) -> dict[str, Any]:
-    model = get_agent_model().with_structured_output(Rubric, include_raw=True)
+    model = get_structured_model(Rubric)
     messages = build_draft_messages(
         role_spec=state["role_spec"],
         current_rubric=state.get("rubric"),
@@ -44,7 +44,7 @@ async def draft(state: RubricState) -> dict[str, Any]:
             "draft_ok": False,
             "truncated": truncated,
             "attempts": attempts,
-            "last_output": raw.tool_calls[0]["args"] if raw.tool_calls else None,
+            "last_output": raw_output_args(raw),
             "last_error": str(result["parsing_error"]),
         }
 

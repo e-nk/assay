@@ -4,10 +4,11 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
-from assay.agents.models import get_agent_model
+from assay.agents.models import get_structured_model, raw_output_args
 from assay.agents.screener.evidence import find_missing_quotes
 from assay.agents.screener.prompts import build_score_messages
 from assay.agents.screener.schemas import CriterionScore
+from assay.core.config import get_settings
 
 MAX_ATTEMPTS = 3
 ADVANCE_AT = 4.0
@@ -17,6 +18,7 @@ REVIEW_AT = 3.0
 class ScreeningState(TypedDict, total=False):
     rubric: dict[str, Any]
     cv_text: str
+    prompt_version: str
     scores: Annotated[list[dict[str, Any]], operator.add]
     overall_score: float | None
     recommendation: str | None
@@ -26,14 +28,19 @@ class ScreeningState(TypedDict, total=False):
 class CriterionTask(TypedDict):
     criterion: dict[str, Any]
     cv_text: str
+    prompt_version: str
 
 
 # --- Fan-out ------------------------------------------------------------------
 
 
 def fan_out(state: ScreeningState) -> list[Send]:
+    version = state.get("prompt_version") or get_settings().screener_prompt_version
     return [
-        Send("score_criterion", {"criterion": c, "cv_text": state["cv_text"]})
+        Send(
+            "score_criterion",
+            {"criterion": c, "cv_text": state["cv_text"], "prompt_version": version},
+        )
         for c in state["rubric"]["criteria"]
     ]
 
@@ -43,15 +50,17 @@ def fan_out(state: ScreeningState) -> list[Send]:
 
 async def score_criterion(task: CriterionTask) -> dict[str, Any]:
     criterion, cv_text = task["criterion"], task["cv_text"]
-    model = get_agent_model().with_structured_output(CriterionScore, include_raw=True)
+    model = get_structured_model(CriterionScore)
     last_output: dict[str, Any] | None = None
     last_error: str | None = None
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
-        messages = build_score_messages(criterion, cv_text, last_output, last_error)
+        messages = build_score_messages(
+            criterion, cv_text, last_output, last_error, task["prompt_version"]
+        )
         result = await model.ainvoke(messages)
         raw = result["raw"]
-        last_output = raw.tool_calls[0]["args"] if raw.tool_calls else None
+        last_output = raw_output_args(raw)
 
         if result["parsing_error"] is not None:
             last_error = str(result["parsing_error"])
