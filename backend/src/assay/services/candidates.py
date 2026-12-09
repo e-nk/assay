@@ -1,10 +1,18 @@
 import uuid
+from typing import Any, NamedTuple
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from assay.db.models import Candidate, Role
+from assay.db.models import Candidate, Interview, Report, Role, Screening
 from assay.services.exceptions import CandidateNotFound, RoleNotFound
+
+
+class CandidateActivity(NamedTuple):
+    candidate: Candidate
+    screening: Screening | None
+    interview: Interview | None
+    report: Report | None
 
 
 async def _require_role(session: AsyncSession, role_id: uuid.UUID) -> None:
@@ -28,6 +36,42 @@ async def list_candidates(session: AsyncSession, role_id: uuid.UUID) -> list[Can
         select(Candidate).where(Candidate.role_id == role_id).order_by(Candidate.created_at)
     )
     return list(result)
+
+
+async def _latest_per_candidate(
+    session: AsyncSession,
+    model: type[Screening] | type[Interview] | type[Report],
+    role_id: uuid.UUID,
+) -> dict[uuid.UUID, Any]:
+    """The newest row of `model` for each candidate in the role, in one query."""
+    ranked = (
+        select(
+            model.id,
+            func.row_number()
+            .over(partition_by=model.candidate_id, order_by=model.created_at.desc())
+            .label("rank"),
+        )
+        .join(Candidate, Candidate.id == model.candidate_id)
+        .where(Candidate.role_id == role_id)
+        .subquery()
+    )
+    rows = await session.scalars(
+        select(model).join(ranked, ranked.c.id == model.id).where(ranked.c.rank == 1)
+    )
+    return {row.candidate_id: row for row in rows}
+
+
+async def list_candidates_with_activity(
+    session: AsyncSession, role_id: uuid.UUID
+) -> list[CandidateActivity]:
+    candidates = await list_candidates(session, role_id)
+    screenings = await _latest_per_candidate(session, Screening, role_id)
+    interviews = await _latest_per_candidate(session, Interview, role_id)
+    reports = await _latest_per_candidate(session, Report, role_id)
+    return [
+        CandidateActivity(c, screenings.get(c.id), interviews.get(c.id), reports.get(c.id))
+        for c in candidates
+    ]
 
 
 async def get_candidate(

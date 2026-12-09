@@ -863,6 +863,66 @@
       }
     },
     "/api/roles/{role_id}/candidates/{candidate_id}/interviews": {
+      "get": {
+        "tags": [
+          "interviews"
+        ],
+        "summary": "List Interviews",
+        "operationId": "list_interviews_api_roles__role_id__candidates__candidate_id__interviews_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "role_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Role Id"
+            }
+          },
+          {
+            "name": "candidate_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Candidate Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InterviewRead"
+                  },
+                  "title": "Response List Interviews Api Roles  Role Id  Candidates  Candidate Id  Interviews Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "interviews"
@@ -1442,6 +1502,36 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "latest_screening": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScreeningBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_interview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterviewBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1450,9 +1540,13 @@
           "name",
           "email",
           "status",
-          "created_at"
+          "created_at",
+          "latest_screening",
+          "latest_interview",
+          "latest_report"
         ],
-        "title": "CandidateSummary"
+        "title": "CandidateSummary",
+        "description": "One row of the candidates table: the candidate and their latest activity."
       },
       "Criterion": {
         "properties": {
@@ -1567,6 +1661,63 @@
           "environment"
         ],
         "title": "HealthResponse"
+      },
+      "InterviewBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/InterviewStatus"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "expires_at",
+          "started_at",
+          "completed_at",
+          "created_at"
+        ],
+        "title": "InterviewBrief",
+        "description": "No progress count: answered turns live in the graph checkpoint until completion."
       },
       "InterviewInvite": {
         "properties": {
@@ -1733,6 +1884,73 @@
           "decline"
         ],
         "title": "Recommendation"
+      },
+      "ReportBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "overall_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Score"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewerDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "overall_score",
+          "recommendation",
+          "decision",
+          "decided_at",
+          "created_at"
+        ],
+        "title": "ReportBrief"
       },
       "ReportCriterion": {
         "properties": {
@@ -2313,6 +2531,53 @@
           "note"
         ],
         "title": "ScoreOverride"
+      },
+      "ScreeningBrief": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScreeningStatus"
+          },
+          "overall_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Score"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "overall_score",
+          "recommendation",
+          "created_at"
+        ],
+        "title": "ScreeningBrief"
       },
       "ScreeningQueued": {
         "properties": {

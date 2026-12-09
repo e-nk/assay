@@ -80,6 +80,19 @@ async def create_interview(
     return interview, token
 
 
+async def list_interviews(
+    session: AsyncSession, role_id: uuid.UUID, candidate_id: uuid.UUID
+) -> list[Interview]:
+    """Every interview for the candidate, newest first. 404 if the candidate is not in the role."""
+    await get_candidate(session, role_id, candidate_id)
+    rows = await session.scalars(
+        select(Interview)
+        .where(Interview.candidate_id == candidate_id)
+        .order_by(Interview.created_at.desc())
+    )
+    return list(rows)
+
+
 async def get_interview(
     session: AsyncSession, role_id: uuid.UUID, candidate_id: uuid.UUID, interview_id: uuid.UUID
 ) -> Interview:

@@ -269,7 +269,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List Interviews */
+        get: operations["list_interviews_api_roles__role_id__candidates__candidate_id__interviews_get"];
         put?: never;
         /** Create Invite */
         post: operations["create_invite_api_roles__role_id__candidates__candidate_id__interviews_post"];
@@ -410,7 +411,10 @@ export interface components {
          * @enum {string}
          */
         CandidateStatus: "new" | "screening" | "screened" | "screening_failed";
-        /** CandidateSummary */
+        /**
+         * CandidateSummary
+         * @description One row of the candidates table: the candidate and their latest activity.
+         */
         CandidateSummary: {
             /**
              * Id
@@ -427,6 +431,9 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            latest_screening: components["schemas"]["ScreeningBrief"] | null;
+            latest_interview: components["schemas"]["InterviewBrief"] | null;
+            latest_report: components["schemas"]["ReportBrief"] | null;
         };
         /** Criterion */
         Criterion: {
@@ -480,6 +487,32 @@ export interface components {
             app: string;
             /** Environment */
             environment: string;
+        };
+        /**
+         * InterviewBrief
+         * @description No progress count: answered turns live in the graph checkpoint until completion.
+         */
+        InterviewBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["InterviewStatus"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * InterviewInvite
@@ -561,6 +594,25 @@ export interface components {
          * @enum {string}
          */
         Recommendation: "advance" | "review" | "decline";
+        /** ReportBrief */
+        ReportBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Overall Score */
+            overall_score: number | null;
+            recommendation: components["schemas"]["Recommendation"] | null;
+            decision: components["schemas"]["ReviewerDecision"] | null;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /**
          * ReportCriterion
          * @description One row built by agents.report.combine.combine().
@@ -775,6 +827,23 @@ export interface components {
             score: number;
             /** Note */
             note: string;
+        };
+        /** ScreeningBrief */
+        ScreeningBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            status: components["schemas"]["ScreeningStatus"];
+            /** Overall Score */
+            overall_score: number | null;
+            recommendation: components["schemas"]["Recommendation"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ScreeningQueued */
         ScreeningQueued: {
@@ -1390,6 +1459,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScreeningQueued"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_interviews_api_roles__role_id__candidates__candidate_id__interviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                candidate_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InterviewRead"][];
                 };
             };
             /** @description Validation Error */

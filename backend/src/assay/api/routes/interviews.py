@@ -28,6 +28,13 @@ candidate_router = APIRouter(prefix="/candidate/interview", tags=["candidate"])
 # --- Reviewer ----------------------------------------------------------------------
 
 
+@reviewer_router.get("", response_model=list[InterviewRead])
+async def list_interviews(
+    role_id: uuid.UUID, candidate_id: uuid.UUID, session: SessionDep
+) -> list[Interview]:
+    return await interviews_service.list_interviews(session, role_id, candidate_id)
+
+
 @reviewer_router.post("", response_model=InterviewInvite, status_code=status.HTTP_201_CREATED)
 async def create_invite(
     role_id: uuid.UUID, candidate_id: uuid.UUID, session: SessionDep
