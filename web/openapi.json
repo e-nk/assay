@@ -2400,6 +2400,25 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "rubric_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rubric Version"
+          },
+          "candidate_count": {
+            "type": "integer",
+            "title": "Candidate Count"
+          },
+          "screened_count": {
+            "type": "integer",
+            "title": "Screened Count"
           }
         },
         "type": "object",
@@ -2407,9 +2426,13 @@
           "id",
           "title",
           "status",
-          "created_at"
+          "created_at",
+          "rubric_version",
+          "candidate_count",
+          "screened_count"
         ],
-        "title": "RoleSummary"
+        "title": "RoleSummary",
+        "description": "One row of the roles table."
       },
       "Rubric": {
         "properties": {

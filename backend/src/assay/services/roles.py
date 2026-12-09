@@ -1,15 +1,22 @@
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from assay.db.models import Role, RoleStatus, Rubric, RubricStatus
+from assay.db.models import Candidate, CandidateStatus, Role, RoleStatus, Rubric, RubricStatus
 from assay.services.exceptions import InvalidRoleState, RoleNotFound
+
+
+class RoleListItem(NamedTuple):
+    role: Role
+    rubric_version: int | None
+    candidate_count: int
+    screened_count: int
 
 
 def _thread(role_id: uuid.UUID) -> dict[str, Any]:
@@ -96,6 +103,29 @@ async def revise_rubric(
     return await _run_graph(session, graph, role, resume)
 
 
-async def list_roles(session: AsyncSession) -> list[Role]:
-    result = await session.scalars(select(Role).order_by(Role.created_at.desc()))
-    return list(result)
+async def list_roles(session: AsyncSession) -> list[RoleListItem]:
+    """Every role, newest first, with its latest rubric version and candidate counts."""
+    rubric_version = (
+        select(func.max(Rubric.version))
+        .where(Rubric.role_id == Role.id)
+        .correlate(Role)
+        .scalar_subquery()
+    )
+    candidate_count = (
+        select(func.count(Candidate.id))
+        .where(Candidate.role_id == Role.id)
+        .correlate(Role)
+        .scalar_subquery()
+    )
+    screened_count = (
+        select(func.count(Candidate.id))
+        .where(Candidate.role_id == Role.id, Candidate.status == CandidateStatus.SCREENED)
+        .correlate(Role)
+        .scalar_subquery()
+    )
+    result = await session.execute(
+        select(Role, rubric_version, candidate_count, screened_count).order_by(
+            Role.created_at.desc()
+        )
+    )
+    return [RoleListItem(*row) for row in result.all()]

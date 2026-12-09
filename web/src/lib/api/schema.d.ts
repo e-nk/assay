@@ -766,7 +766,10 @@ export interface components {
          * @enum {string}
          */
         RoleStatus: "drafting_rubric" | "awaiting_review" | "rubric_approved" | "rubric_failed";
-        /** RoleSummary */
+        /**
+         * RoleSummary
+         * @description One row of the roles table.
+         */
         RoleSummary: {
             /**
              * Id
@@ -781,6 +784,12 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Rubric Version */
+            rubric_version: number | null;
+            /** Candidate Count */
+            candidate_count: number;
+            /** Screened Count */
+            screened_count: number;
         };
         /** Rubric */
         Rubric: {

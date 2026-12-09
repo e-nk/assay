@@ -33,5 +33,17 @@ async def revise_rubric(
 
 
 @router.get("", response_model=list[RoleSummary])
-async def list_roles(session: SessionDep) -> list[Role]:
-    return await roles_service.list_roles(session)
+async def list_roles(session: SessionDep) -> list[RoleSummary]:
+    rows = await roles_service.list_roles(session)
+    return [
+        RoleSummary(
+            id=row.role.id,
+            title=row.role.title,
+            status=row.role.status,
+            created_at=row.role.created_at,
+            rubric_version=row.rubric_version,
+            candidate_count=row.candidate_count,
+            screened_count=row.screened_count,
+        )
+        for row in rows
+    ]

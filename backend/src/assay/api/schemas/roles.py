@@ -40,9 +40,12 @@ class RoleRead(BaseModel):
 
 
 class RoleSummary(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    """One row of the roles table."""
 
     id: uuid.UUID
     title: str
     status: RoleStatus
     created_at: datetime
+    rubric_version: int | None
+    candidate_count: int
+    screened_count: int
