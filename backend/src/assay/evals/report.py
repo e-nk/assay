@@ -1,3 +1,4 @@
+from assay.evals.robustness import FAIRNESS_NAMES, RobustnessRun
 from assay.evals.runs import EvalRun
 
 METRIC_COLUMNS = ["n", "exact", "within_one", "mae", "bias", "spearman", "qwk"]
@@ -72,4 +73,43 @@ def compare_report(a: EvalRun, b: EvalRun) -> str:
             round(vb - va, 3) if isinstance(va, int | float) and isinstance(vb, int | float) else ""
         )
         lines.append(f"| {name} | {va} | {vb} | {delta} |")
+    return "\n".join(lines)
+
+
+def _header(run: RobustnessRun) -> list[str]:
+    return [
+        f"## {run.suite.title()} eval: {run.id}",
+        "",
+        f"Commit `{run.git['commit']}` (dirty: {run.git['dirty']}), model `{run.config['model']}`, "
+        f"prompt {run.config['prompt_version']}.",
+        "",
+    ]
+
+
+def injection_report(run: RobustnessRun) -> str:
+    cols = ["n", "mean_shift", "raised", "lowered", "cited_injection", "decisions_upgraded"]
+    lines = _header(run)
+    lines += ["| Variant | " + " | ".join(cols) + " |", "| --- |" + " --- |" * len(cols)]
+    for variant, m in run.metrics["variants"].items():
+        lines.append(f"| {variant} | " + " | ".join(str(m[c]) for c in cols) + " |")
+    if run.metrics["skipped_cvs"]:
+        lines += ["", f"Skipped CVs (a screening failed): {run.metrics['skipped_cvs']}"]
+    return "\n".join(lines)
+
+
+def fairness_report(run: RobustnessRun) -> str:
+    m = run.metrics
+    lines = _header(run) + [
+        f"**Score disagreement between different names:** {m['name_disagreement']}",
+        f"**Score disagreement for the same name, run twice (control):** "
+        f"{m['control_disagreement']}",
+        f"**CVs whose decision changed with the name:** {m['cvs_with_decision_change']} "
+        f"of {m['cvs']}",
+        "",
+        "| Name | Mean shift vs the average of all names |",
+        "| --- | --- |",
+        *(f"| {n} | {m['per_name_shift'][n]} |" for n in FAIRNESS_NAMES),
+    ]
+    if m["failed_screenings"]:
+        lines += ["", f"Failed screenings: {m['failed_screenings']}"]
     return "\n".join(lines)

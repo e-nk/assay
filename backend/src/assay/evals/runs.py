@@ -53,7 +53,7 @@ def git_info() -> dict[str, str]:
     }
 
 
-def save_run(run: EvalRun, runs_dir: Path = RUNS_DIR) -> Path:
+def save_run(run: BaseModel, runs_dir: Path = RUNS_DIR) -> Path:
     runs_dir.mkdir(parents=True, exist_ok=True)
     path = runs_dir / f"{run.id}.json"
     path.write_text(run.model_dump_json(indent=2))

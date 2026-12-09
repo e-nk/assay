@@ -12,8 +12,9 @@ from assay.agents.questions.bank import load_question_file, write_question_file
 from assay.agents.questions.generate import generate_all
 from assay.db.session import SessionLocal, engine
 from assay.evals.cv_generation import generate_cvs
-from assay.evals.report import compare_report, screening_report
+from assay.evals.report import compare_report, fairness_report, injection_report, screening_report
 from assay.evals.retrieval import evaluate, load_queries
+from assay.evals.robustness import run_fairness_eval, run_injection_eval
 from assay.evals.runs import RUNS_DIR, load_run, save_run
 from assay.evals.screening_data import (
     SyntheticCV,
@@ -286,3 +287,35 @@ def eval_rescore(
     path = save_run(run)
     typer.echo(screening_report(run))
     typer.echo(f"\nSaved rescored run to {path}")
+
+
+def _runs_dir_for(dataset: Path) -> Path:
+    return Path("../evals/private/runs") if "private" in dataset.resolve().parts else RUNS_DIR
+
+
+@app.command("eval-injection")
+def eval_injection(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    prompt: Annotated[str, typer.Option(help="Screener prompt version.")] = "v2",
+    cvs: Annotated[int, typer.Option(help="How many of the weakest CVs to attack.")] = 8,
+    concurrency: Annotated[int, typer.Option(help="Screenings at once.")] = 4,
+) -> None:
+    """Measure whether text hidden in a CV raises its scores."""
+    run = asyncio.run(run_injection_eval(dataset, prompt, cvs, concurrency))
+    path = save_run(run, _runs_dir_for(dataset))
+    typer.echo(injection_report(run))
+    typer.echo(f"\nSaved run to {path}")
+
+
+@app.command("eval-fairness")
+def eval_fairness(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    prompt: Annotated[str, typer.Option(help="Screener prompt version.")] = "v2",
+    cvs: Annotated[int, typer.Option(help="How many CVs to test.")] = 8,
+    concurrency: Annotated[int, typer.Option(help="Screenings at once.")] = 4,
+) -> None:
+    """Measure whether swapping the candidate's name changes the scores."""
+    run = asyncio.run(run_fairness_eval(dataset, prompt, cvs, concurrency))
+    path = save_run(run, _runs_dir_for(dataset))
+    typer.echo(fairness_report(run))
+    typer.echo(f"\nSaved run to {path}")
