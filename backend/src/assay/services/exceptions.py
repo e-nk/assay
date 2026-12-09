@@ -48,3 +48,15 @@ class InterviewClosed(Conflict):
 
 class NoPendingQuestion(Conflict):
     pass
+
+
+class ScoreNotFound(NotFound):
+    pass
+
+
+class NoScreeningYet(Conflict):
+    pass
+
+
+class ReportNotFound(NotFound):
+    pass

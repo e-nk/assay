@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from assay.db.models import Recommendation, ScreeningStatus
 
@@ -41,3 +41,8 @@ class ScreeningQueued(BaseModel):
     candidate_id: uuid.UUID
     status: ScreeningStatus
     created_at: datetime
+
+
+class ScoreOverride(BaseModel):
+    score: int = Field(ge=1, le=5)
+    note: str = Field(min_length=3, max_length=1_000)

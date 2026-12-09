@@ -21,6 +21,7 @@ from assay.services.candidates import get_candidate
 from assay.services.exceptions import (
     NoApprovedRubric,
     RoleNotFound,
+    ScoreNotFound,
     ScreeningInProgress,
     ScreeningNotFound,
 )
@@ -179,3 +180,22 @@ async def run_screening(
         screening.recommendation = Recommendation(result["recommendation"])
     candidate.status = CandidateStatus.SCREENED
     await session.commit()
+
+
+async def override_score(
+    session: AsyncSession,
+    role_id: uuid.UUID,
+    candidate_id: uuid.UUID,
+    screening_id: uuid.UUID,
+    criterion_id: str,
+    score: int,
+    note: str,
+) -> ScreeningScore:
+    screening = await get_screening(session, role_id, candidate_id, screening_id)
+    row = next((s for s in screening.scores if s.criterion_id == criterion_id), None)
+    if row is None:
+        raise ScoreNotFound(f"No score for {criterion_id} in screening {screening_id}")
+    row.reviewer_score = score
+    row.reviewer_note = note
+    await session.commit()
+    return row
