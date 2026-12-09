@@ -44,9 +44,11 @@ jobs:
         run: |
           uv run alembic upgrade head
           uv run procrastinate --app=assay.worker.app.app schema --apply
-          uv run uvicorn assay.main:app --port 8000 &
+          .venv/bin/uvicorn assay.main:app --port 8000 &
+          APP_PID=$!
+          trap 'kill $APP_PID' EXIT
           for i in $(seq 1 30); do
-            curl -fs http://localhost:8000/api/health/ready && exit 0
+            if curl -fs http://localhost:8000/api/health/ready; then exit 0; fi
             sleep 1
           done
           echo "App did not become ready in 30 seconds"
