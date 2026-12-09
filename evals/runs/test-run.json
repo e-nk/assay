@@ -1,0 +1,51 @@
+{
+  "id": "test-run",
+  "suite": "screening",
+  "dataset": "x",
+  "created_at": "2026-12-09T06:13:40.494067Z",
+  "git": {
+    "commit": "abc123",
+    "dirty": "False"
+  },
+  "config": {
+    "model": "m"
+  },
+  "results": [
+    {
+      "cv_id": "cv-1",
+      "overall_score": null,
+      "recommendation": "advance",
+      "seconds": 1.0,
+      "tokens_in": 100,
+      "tokens_out": 20,
+      "error": null,
+      "criteria": [
+        {
+          "criterion_id": "apis",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "",
+          "error": null
+        },
+        {
+          "criterion_id": "dbs",
+          "gold": 5,
+          "predicted": 5,
+          "planted": 5,
+          "attempts": 1,
+          "evidence": [],
+          "reasoning": "",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "metrics": {
+    "overall": {
+      "n": 2
+    }
+  }
+}

@@ -124,7 +124,7 @@ async def run_screening_eval(
 
     created = datetime.now(UTC)
     run = EvalRun(
-        id=f"{created:%Y%m%d-%H%M%S}-screening-{settings.agent_model}-{prompt_version}",
+        id=f"{created:%Y%m%d-%H%M%S}-screening-{dataset.name}-{settings.agent_model}-{prompt_version}",
         suite="screening",
         dataset=str(dataset),
         created_at=created,

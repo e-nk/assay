@@ -1,41 +1,31 @@
-❯ uv run assay eval-screening
-## Screening eval: 20261209-020104-screening-claude-haiku-5-5
+# Screening baseline: Haiku, prompt v1
 
-Commit `171218b` (dirty: False), model `claude-haiku-5-5`, rubric v1, prompt `6b86045da1d8`.
+## Question
+How closely does the CV screener agree with expert labels on a fixed set of CVs?
 
-| Scope | n | exact | within_one | mae | bias | spearman | qwk |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| **overall** | 150 | 0.42 | 0.673 | 1.06 | 1.007 | 0.791 | 0.599 |
-| python_api_services | 30 | 0.467 | 0.733 | 0.933 | 0.867 | 0.724 | 0.641 |
-| postgres_data_integrity | 30 | 0.333 | 0.5 | 1.433 | 1.433 | 0.787 | 0.442 |
-| event_driven_workers | 30 | 0.5 | 0.833 | 0.733 | 0.667 | 0.848 | 0.777 |
-| production_ownership | 30 | 0.433 | 0.567 | 1.067 | 0.933 | 0.83 | 0.587 |
-| payments_domain | 30 | 0.367 | 0.733 | 1.133 | 1.133 | 0.721 | 0.554 |
-| planted vs gold | 150 | 0.38 | 0.86 | 0.787 | 0.413 | 0.825 | 0.754 |
+## Setup
+- Dataset: 30 synthetic CVs for the fintech backend role, rubric v1 (5 criteria), 150 gold labels.
+- Gold labels: scored by me, blind to the screener and to the planted levels.
+- Model: claude-haiku-5-5, prompt v1, commit 171218b.
 
-**Recommendation agreement:** 0.467 over 30 CVs
+## My prediction
+[What you wrote down before the run.]
 
-Decision disagreements (yours -> screener's):
+## Results (original labels)
+[Paste the first report table.]
 
-- decline -> advance
-- decline -> advance
-- decline -> advance
-- decline -> advance
-- decline -> advance
-- decline -> review
-- decline -> review
-- decline -> review
-- review -> advance
-- review -> advance
-- review -> advance
-- review -> advance
-- review -> advance
-- review -> advance
-- review -> advance
-- review -> advance
+## Label quality
+- The five largest disagreements: four were my labelling errors, one was debatable.
+- Audit: [N] labels flagged by gap from the planted level, [M] changed.
+- Corrections made after seeing screener output are marked adjudicated: [list each, one line why].
+- Rater drift: [cv-018 in your own words].
 
-**Reliability:** failure rate 0.0, first-try 0.867, crashed CVs 0
-**Latency per CV:** median 3.75s, p90 5.11s
-**Tokens per CV:** 12472 in, 1879 out
+## Results (corrected labels)
+[The eval-compare table: original vs rescored.]
 
-Saved run to ../evals/runs/20261209-020104-screening-claude-haiku-5-5.json
+## Findings
+- Label errors explained about 0.1 of the +1.0 bias. The rest is the screener.
+- The screener ranks well (Spearman 0.84) but scores about a point high.
+- Every decision disagreement goes the generous way. 5 CVs I would decline were advanced.
+- It sometimes names a missing item and still gives a 5 (cv-018).
+- Planted vs gold: QWK 0.80, bias +0.32. I label more strictly than the generator wrote.

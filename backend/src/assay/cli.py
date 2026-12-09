@@ -14,7 +14,7 @@ from assay.db.session import SessionLocal, engine
 from assay.evals.cv_generation import generate_cvs
 from assay.evals.report import compare_report, screening_report
 from assay.evals.retrieval import evaluate, load_queries
-from assay.evals.runs import load_run, save_run
+from assay.evals.runs import RUNS_DIR, load_run, save_run
 from assay.evals.screening_data import (
     SyntheticCV,
     append_label,
@@ -183,7 +183,9 @@ def eval_screening(
 ) -> None:
     """Run the screener over a labelled dataset and measure agreement with the gold labels."""
     run = asyncio.run(run_screening_eval(dataset, concurrency, prompt))
-    path = save_run(run)
+    private = "private" in dataset.resolve().parts
+    runs_dir = Path("../evals/private/runs") if private else RUNS_DIR
+    path = save_run(run, runs_dir)
     typer.echo(screening_report(run))
     typer.echo(f"\nSaved run to {path}")
     if run.git["dirty"] == "True":
