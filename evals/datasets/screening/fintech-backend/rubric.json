@@ -1,0 +1,71 @@
+{
+  "rubric_id": "a6b3894e-3d29-4f86-b3e9-650c1828689f",
+  "version": 1,
+  "content": {
+    "summary": "The role centres on owning Python services that move money, built on FastAPI, Postgres, and event-driven workers, where correctness is non-negotiable. The strongest candidate has shipped and operated these systems in production, handled incidents, and can show they design for money-movement correctness (idempotency, transactional integrity, reconciliation).",
+    "criteria": [
+      {
+        "id": "python_api_services",
+        "name": "Python API and service build",
+        "weight": 0.2,
+        "description": "Has built and shipped production Python backend services, specifically FastAPI or comparable async web frameworks.",
+        "weak_signals": [],
+        "strong_evidence": [
+          "Describes shipping a FastAPI service with request validation, dependency injection, and auth to production",
+          "Names concrete endpoints or service boundaries they designed and owned",
+          "Discusses async I/O trade-offs or performance profiling of a Python service"
+        ]
+      },
+      {
+        "id": "postgres_data_integrity",
+        "name": "Postgres and transactional correctness",
+        "weight": 0.25,
+        "description": "Designs schemas and transactions in Postgres that keep financial data consistent under concurrency and failure.",
+        "weak_signals": [],
+        "strong_evidence": [
+          "Explains use of transactions, isolation levels, or row-level locking to prevent double-spend or lost updates",
+          "Describes schema choices for money (integer minor units, constraints, append-only records)",
+          "Discusses migrations on large live tables without downtime"
+        ]
+      },
+      {
+        "id": "event_driven_workers",
+        "name": "Event-driven workers and idempotency",
+        "weight": 0.2,
+        "description": "Builds queue- or event-based workers that handle retries, duplicates, and ordering safely.",
+        "weak_signals": [],
+        "strong_evidence": [
+          "Describes idempotency keys or deduplication for retried message handling",
+          "Explains at-least-once delivery handling and dead-letter or retry strategy",
+          "Names a broker or queue system used in production (e.g., Kafka, SQS, RabbitMQ) and how consumers were scaled"
+        ]
+      },
+      {
+        "id": "production_ownership",
+        "name": "Production ownership and incident response",
+        "weight": 0.2,
+        "description": "Has operated services in production, led incident response, and driven reliability improvements.",
+        "weak_signals": [],
+        "strong_evidence": [
+          "Describes leading or participating in a specific production incident with root cause and follow-up changes",
+          "Defines or tracks SLOs, alerts, or on-call practices they set up",
+          "Points to observability work (metrics, tracing, structured logs) they shipped for a service"
+        ]
+      },
+      {
+        "id": "payments_domain",
+        "name": "Payments and ledger domain knowledge",
+        "weight": 0.15,
+        "description": "Understands payment flows or ledger accounting; nice-to-have, so it carries less weight.",
+        "weak_signals": [],
+        "strong_evidence": [
+          "Has integrated a payment provider (e.g., Stripe, Adyen, a card processor) including webhooks and refunds",
+          "Built or worked on double-entry ledger or reconciliation logic",
+          "Can explain authorisation, capture, settlement, or chargeback lifecycle"
+        ]
+      }
+    ],
+    "seniority": "senior",
+    "role_title": "Senior Backend Engineer, Payments"
+  }
+}

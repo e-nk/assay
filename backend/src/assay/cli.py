@@ -1,4 +1,7 @@
 import asyncio
+import json
+import uuid
+import click
 from pathlib import Path
 from typing import Annotated
 
@@ -8,8 +11,11 @@ from assay.agents.embeddings import get_embeddings
 from assay.agents.questions.bank import load_question_file, write_question_file
 from assay.agents.questions.generate import generate_all
 from assay.db.session import SessionLocal, engine
+from assay.evals.cv_generation import generate_cvs
 from assay.evals.retrieval import evaluate, load_queries
+from assay.evals.screening_data import append_label, load_cvs, load_labels, load_rubric, write_cvs
 from assay.services.questions import SeedReport, seed_questions
+from assay.services.screenings import approved_rubric
 
 app = typer.Typer(help="Assay command-line tools.", no_args_is_help=True)
 
@@ -80,3 +86,79 @@ async def _evaluate(queries):
             return await evaluate(session, get_embeddings(), queries)
     finally:
         await engine.dispose()
+
+
+@app.command("export-rubric")
+def export_rubric(
+    role_id: Annotated[uuid.UUID, typer.Argument(help="The role whose approved rubric to export.")],
+    out: Annotated[Path, typer.Option(help="Where to write rubric.json.")],
+) -> None:
+    """Freeze a role's approved rubric into a file, so evals always use the same version."""
+    snapshot = asyncio.run(_export_rubric(role_id))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(snapshot, indent=2) + "\n")
+    typer.echo(f"Wrote rubric v{snapshot['version']} ({snapshot['rubric_id']}) to {out}")
+
+
+async def _export_rubric(role_id: uuid.UUID) -> dict:
+    try:
+        async with SessionLocal() as session:
+            rubric = await approved_rubric(session, role_id)
+            return {
+                "rubric_id": str(rubric.id),
+                "version": rubric.version,
+                "content": rubric.content,
+            }
+    finally:
+        await engine.dispose()
+
+
+DEFAULT_SCREENING_SET = Path("../evals/datasets/screening/fintech-backend")
+
+
+@app.command("generate-cvs")
+def generate_cvs_cmd(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+    count: Annotated[int, typer.Option(help="How many CVs the set should have.")] = 30,
+) -> None:
+    """Generate synthetic CVs with planted evidence levels. Only missing CVs are generated."""
+    rubric = load_rubric(dataset / "rubric.json")["content"]
+    existing = load_cvs(dataset / "cvs.jsonl")
+    cvs, failed = asyncio.run(generate_cvs(rubric, count, existing))
+    write_cvs(dataset / "cvs.jsonl", cvs)
+    typer.echo(f"{len(cvs)} CVs in the set ({len(existing)} kept from before).")
+    if failed:
+        typer.echo("Failed, run again to retry: " + ", ".join(failed))
+        raise typer.Exit(code=1)
+
+
+@app.command("label-screening")
+def label_screening(
+    dataset: Annotated[Path, typer.Option(help="Dataset folder.")] = DEFAULT_SCREENING_SET,
+) -> None:
+    """Score each CV against each criterion yourself. Blind, resumable, saved as you go."""
+    rubric = load_rubric(dataset / "rubric.json")["content"]
+    cvs = load_cvs(dataset / "cvs.jsonl")
+    labels_path = dataset / "labels.jsonl"
+    done = load_labels(labels_path)
+    total = len(cvs) * len(rubric["criteria"])
+    typer.echo(f"{len(done)} of {total} labelled. Enter 1-5, or s to skip, q to quit.")
+
+    for cv in cvs:
+        missing = [c for c in rubric["criteria"] if (cv.id, c["id"]) not in done]
+        if not missing:
+            continue
+        click.clear()
+        typer.echo(f"=== {cv.id} ===\n\n{cv.cv_text}\n")
+        for c in missing:
+            typer.echo(f"--- {c['name']} ---\n{c['description']}")
+            typer.echo("Strong evidence: " + " | ".join(c["strong_evidence"]))
+            typer.echo("Weak signals: " + " | ".join(c.get("weak_signals", [])))
+            answer = typer.prompt("Score").strip().lower()
+            if answer == "q":
+                return
+            if answer not in {"1", "2", "3", "4", "5"}:
+                continue
+            note = typer.prompt("Note (optional)", default="", show_default=False)
+            append_label(labels_path, cv.id, c["id"], int(answer), note)
+            typer.echo("")
