@@ -59,6 +59,10 @@ async def _screen_one(
     )
 
 
+def _share(count: int, total: int) -> float | None:
+    return round(count / total, 3) if total else None
+
+
 def compute_metrics(results: list[CVResult], rubric: dict[str, Any]) -> dict[str, Any]:
     scored = [
         c for r in results for c in r.criteria if c.gold is not None and c.predicted is not None
@@ -92,18 +96,16 @@ def compute_metrics(results: list[CVResult], rubric: dict[str, Any]) -> dict[str
         },
         "planted_vs_gold": agreement([c.gold for c in planted], [c.planted for c in planted]),
         "reliability": {
-            "failure_rate": round(
-                sum(c.predicted is None for c in all_criteria) / len(all_criteria), 3
+            "failure_rate": _share(
+                sum(c.predicted is None for c in all_criteria), len(all_criteria)
             ),
-            "first_try_rate": round(
-                sum(c.attempts == 1 for c in all_criteria) / len(all_criteria), 3
-            ),
+            "first_try_rate": _share(sum(c.attempts == 1 for c in all_criteria), len(all_criteria)),
             "crashed_cvs": sum(r.error is not None for r in results),
         },
         "latency_seconds": latency_summary([r.seconds for r in results]),
         "tokens_per_cv": {
-            "input": round(sum(r.tokens_in for r in results) / len(results)),
-            "output": round(sum(r.tokens_out for r in results) / len(results)),
+            "input": round(sum(r.tokens_in for r in results) / len(results)) if results else None,
+            "output": round(sum(r.tokens_out for r in results) / len(results)) if results else None,
         },
     }
 
@@ -114,6 +116,12 @@ async def run_screening_eval(
     rubric = load_rubric(dataset / "rubric.json")
     cvs = load_cvs(dataset / "cvs.jsonl")[:limit] if limit else load_cvs(dataset / "cvs.jsonl")
     labels = load_labels(dataset / "labels.jsonl")
+    if not cvs:
+        raise ValueError(
+            f"No CVs in {dataset / 'cvs.jsonl'}. Run import-cvs or generate-cvs first."
+        )
+    if not labels:
+        raise ValueError(f"No labels in {dataset / 'labels.jsonl'}. Run label-screening first.")
     settings = get_settings()
 
     graph = build_screening_graph()

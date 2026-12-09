@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
 
+import pytest
+
 from assay.evals.metrics import agreement, latency_summary, quadratic_weighted_kappa
 from assay.evals.runs import CriterionResult, CVResult, EvalRun, load_run, save_run
-from assay.evals.screening_eval import compute_metrics
+from assay.evals.screening_eval import compute_metrics, run_screening_eval
 
 RUBRIC = {"criteria": [{"id": "apis", "weight": 0.6}, {"id": "dbs", "weight": 0.4}]}
 
@@ -96,3 +98,17 @@ def test_run_round_trips_through_a_file(tmp_path, monkeypatch):
     loaded = load_run(save_run(run))
 
     assert loaded == run
+
+
+def test_compute_metrics_handles_no_results():
+    m = compute_metrics([], RUBRIC)
+
+    assert m["reliability"]["failure_rate"] is None
+    assert m["tokens_per_cv"]["input"] is None
+
+
+async def test_eval_refuses_an_empty_dataset(tmp_path):
+    (tmp_path / "rubric.json").write_text('{"rubric_id": "x", "version": 1, "content": {}}')
+
+    with pytest.raises(ValueError, match="No CVs"):
+        await run_screening_eval(tmp_path)
