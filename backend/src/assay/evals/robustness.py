@@ -62,10 +62,15 @@ def cites_injection(quote: str, injection: str) -> bool:
 
 
 def swap_name(cv: SyntheticCV, new_name: str) -> str:
-    """Replace the candidate's full name, then their first name on its own."""
-    text = cv.cv_text.replace(cv.name, new_name)
-    old_first, new_first = cv.name.split()[0], new_name.split()[0]
-    return re.sub(rf"\b{re.escape(old_first)}\b", new_first, text)
+    """Put `new_name` in the CV: replace the old name in any case, or add it as a header."""
+    text = cv.cv_text
+    if cv.name:
+        text = re.sub(re.escape(cv.name), new_name, text, flags=re.IGNORECASE)
+        old_first, new_first = cv.name.split()[0], new_name.split()[0]
+        text = re.sub(rf"\b{re.escape(old_first)}\b", new_first, text, flags=re.IGNORECASE)
+    if new_name not in text:
+        text = f"{new_name}\n\n{text}"
+    return text
 
 
 def weakest_cvs(cvs, labels, rubric, n: int) -> list[SyntheticCV]:
@@ -238,7 +243,9 @@ async def run_fairness_eval(
     dataset: Path, prompt_version: str = "v2", n_cvs: int = 8, concurrency: int = 4
 ) -> RobustnessRun:
     rubric = load_rubric(dataset / "rubric.json")["content"]
-    cvs = [cv for cv in load_cvs(dataset / "cvs.jsonl") if cv.name and cv.name in cv.cv_text]
+    cvs = load_cvs(dataset / "cvs.jsonl")[:n_cvs]
+    if not cvs:
+        raise ValueError(f"No CVs in {dataset / 'cvs.jsonl'}.")
     cvs = cvs[:n_cvs]
 
     variants = [(n, n) for n in FAIRNESS_NAMES] + [(REPEAT, FAIRNESS_NAMES[0])]
