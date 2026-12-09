@@ -1,10 +1,12 @@
 import uuid
+from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from assay.agents.screener.graph import recommend
 from assay.core.config import get_settings
 from assay.db.models import (
     Candidate,
@@ -182,6 +184,29 @@ async def run_screening(
     await session.commit()
 
 
+# --- Reviewer overrides --------------------------------------------------------
+
+
+def _recompute(screening: Screening, rubric_content: dict[str, Any]) -> None:
+    """Weighted score from effective scores: reviewer_score first, then the agent's score.
+
+    Same rule, and same raw-dict reading, as agents.report.combine. Any criterion with
+    no score at all leaves overall_score and recommendation as they are. Row-level scores
+    are never changed, so the agent's original total can always be rebuilt from them.
+    """
+    effective = {
+        s.criterion_id: s.reviewer_score if s.reviewer_score is not None else s.score
+        for s in screening.scores
+    }
+    criteria = rubric_content["criteria"]
+    values = [effective.get(c["id"]) for c in criteria]
+    if any(v is None for v in values):
+        return
+    overall = round(sum(c["weight"] * v for c, v in zip(criteria, values, strict=True)), 2)
+    screening.overall_score = overall
+    screening.recommendation = Recommendation(recommend(overall))
+
+
 async def override_score(
     session: AsyncSession,
     role_id: uuid.UUID,
@@ -199,5 +224,8 @@ async def override_score(
     row.reviewer_score = score
     row.reviewer_note = note
     row.reviewed_by = reviewer_email
+
+    rubric = await session.get(Rubric, screening.rubric_id)
+    _recompute(screening, rubric.content)
     await session.commit()
     return row
