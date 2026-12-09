@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     embedding_model: str = "voyage-4-lite"
     screener_prompt_version: str = "v1"
     structured_output_method: Literal["function_calling", "json_schema"] = "function_calling"
+    cors_origins: list[str] = ["http://localhost:3000"]
 
     @property
     def psycopg_database_url(self) -> str:

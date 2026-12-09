@@ -345,3 +345,15 @@ def eval_smoke(
             typer.echo(f"  - {problem}")
         raise typer.Exit(code=1)
     typer.echo("\nAll gates passed.")
+
+@app.command("export-openapi")
+def export_openapi(
+    out: Annotated[Path, typer.Option(help="Where to write the schema.")] = Path(
+        "../web/openapi.json"
+    ),
+) -> None:
+    """Write the API's OpenAPI schema to a file, for generating frontend types."""
+    from assay.main import create_app
+
+    out.write_text(json.dumps(create_app().openapi(), indent=2) + "\n")
+    typer.echo(f"Wrote {out}")
