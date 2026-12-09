@@ -177,3 +177,4 @@ async def test_reviewer_decision_is_recorded(client, screened, fake_writer):
     assert body["decision"] == "hold"
     assert body["recommendation"] == "review"  # the AI's recommendation is untouched
     assert body["decided_at"] is not None
+    assert body["decided_by"] == "reviewer@test.dev"

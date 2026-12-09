@@ -190,6 +190,7 @@ async def override_score(
     criterion_id: str,
     score: int,
     note: str,
+    reviewer_email: str,
 ) -> ScreeningScore:
     screening = await get_screening(session, role_id, candidate_id, screening_id)
     row = next((s for s in screening.scores if s.criterion_id == criterion_id), None)
@@ -197,5 +198,6 @@ async def override_score(
         raise ScoreNotFound(f"No score for {criterion_id} in screening {screening_id}")
     row.reviewer_score = score
     row.reviewer_note = note
+    row.reviewed_by = reviewer_email
     await session.commit()
     return row

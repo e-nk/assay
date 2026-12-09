@@ -17,6 +17,7 @@ class ScreeningScoreRead(BaseModel):
     error: str | None
     reviewer_score: int | None
     reviewer_note: str | None
+    reviewed_by: str | None
 
 
 class ScreeningRead(BaseModel):

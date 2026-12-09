@@ -38,7 +38,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/roles": {
+    "/api/candidate/interview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current Question */
+        get: operations["current_question_api_candidate_interview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/candidate/interview/start": {
         parameters: {
             query?: never;
             header?: never;
@@ -46,6 +63,41 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        put?: never;
+        /** Start */
+        post: operations["start_api_candidate_interview_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/candidate/interview/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer */
+        post: operations["answer_api_candidate_interview_answer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Roles */
+        get: operations["list_roles_api_roles_get"];
         put?: never;
         /** Create Role */
         post: operations["create_role_api_roles_post"];
@@ -244,57 +296,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/candidate/interview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Current Question */
-        get: operations["current_question_api_candidate_interview_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/candidate/interview/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start */
-        post: operations["start_api_candidate_interview_start_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/candidate/interview/answer": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Answer */
-        post: operations["answer_api_candidate_interview_answer_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/roles/{role_id}/candidates/{candidate_id}/reports": {
         parameters: {
             query?: never;
@@ -427,6 +428,39 @@ export interface components {
              */
             created_at: string;
         };
+        /** Criterion */
+        Criterion: {
+            /**
+             * Id
+             * @description Short snake_case identifier, for example 'python_apis'.
+             */
+            id: string;
+            /**
+             * Name
+             * @description Human-readable name of the criterion.
+             */
+            name: string;
+            /**
+             * Description
+             * @description What this criterion measures, in one sentence.
+             */
+            description: string;
+            /**
+             * Weight
+             * @description Share of the total score. All weights sum to 1.
+             */
+            weight: number;
+            /**
+             * Strong Evidence
+             * @description Concrete things in a CV or interview that would earn the top score. One short line each.
+             */
+            strong_evidence: string[];
+            /**
+             * Weak Signals
+             * @description Things that look relevant but should not count as evidence. One short line each.
+             */
+            weak_signals?: string[];
+        };
         /** DecisionRequest */
         DecisionRequest: {
             decision: components["schemas"]["ReviewerDecision"];
@@ -527,6 +561,56 @@ export interface components {
          * @enum {string}
          */
         Recommendation: "advance" | "review" | "decline";
+        /**
+         * ReportCriterion
+         * @description One row built by agents.report.combine.combine().
+         */
+        ReportCriterion: {
+            /** Criterion Id */
+            criterion_id: string;
+            /** Name */
+            name: string;
+            /** Weight */
+            weight: number;
+            /** Screening */
+            screening: number | null;
+            /** Screening Overridden */
+            screening_overridden: boolean;
+            /** Interview */
+            interview: number | null;
+            /** Final */
+            final: number | null;
+        };
+        /** ReportNarrative */
+        ReportNarrative: {
+            /**
+             * Summary
+             * @description Two or three sentences for the hiring manager.
+             */
+            summary: string;
+            /** Strengths */
+            strengths: components["schemas"]["ReportPoint"][];
+            /** Concerns */
+            concerns: components["schemas"]["ReportPoint"][];
+            /**
+             * Follow Ups
+             * @description Questions a human interviewer should ask next.
+             */
+            follow_ups: string[];
+        };
+        /** ReportPoint */
+        ReportPoint: {
+            /**
+             * Text
+             * @description One sentence: what the evidence shows.
+             */
+            text: string;
+            /**
+             * Evidence
+             * @description 1 or 2 quotes copied exactly from the evidence list.
+             */
+            evidence: string[];
+        };
         /** ReportRead */
         ReportRead: {
             /**
@@ -555,13 +639,8 @@ export interface components {
             overall_score: number | null;
             recommendation: components["schemas"]["Recommendation"] | null;
             /** Criteria */
-            criteria: {
-                [key: string]: unknown;
-            }[];
-            /** Narrative */
-            narrative: {
-                [key: string]: unknown;
-            } | null;
+            criteria: components["schemas"]["ReportCriterion"][];
+            narrative: components["schemas"]["ReportNarrative"] | null;
             /** Narrative Error */
             narrative_error: string | null;
             /** Model */
@@ -571,11 +650,23 @@ export interface components {
             decision_note: string | null;
             /** Decided At */
             decided_at: string | null;
+            /** Decided By */
+            decided_by: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Screening Score
+             * @description Weighted screening score, reviewer overrides included. None if any is missing.
+             */
+            readonly screening_score: number | null;
+            /**
+             * Interview Score
+             * @description Weighted interview score. None if any criterion has no interview score.
+             */
+            readonly interview_score: number | null;
         };
         /**
          * ReviewerDecision
@@ -619,6 +710,39 @@ export interface components {
          * @enum {string}
          */
         RoleStatus: "drafting_rubric" | "awaiting_review" | "rubric_approved" | "rubric_failed";
+        /** RoleSummary */
+        RoleSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["RoleStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Rubric */
+        Rubric: {
+            /** Role Title */
+            role_title: string;
+            /**
+             * Seniority
+             * @enum {string}
+             */
+            seniority: "junior" | "mid" | "senior" | "lead";
+            /**
+             * Summary
+             * @description Two sentences on what the role needs most.
+             */
+            summary: string;
+            /** Criteria */
+            criteria: components["schemas"]["Criterion"][];
+        };
         /** RubricRead */
         RubricRead: {
             /**
@@ -629,10 +753,7 @@ export interface components {
             /** Version */
             version: number;
             status: components["schemas"]["RubricStatus"];
-            /** Content */
-            content: {
-                [key: string]: unknown;
-            };
+            content: components["schemas"]["Rubric"];
             /** Feedback */
             feedback: string | null;
             /** Approved At */
@@ -725,6 +846,8 @@ export interface components {
             reviewer_score: number | null;
             /** Reviewer Note */
             reviewer_note: string | null;
+            /** Reviewed By */
+            reviewed_by: string | null;
         };
         /**
          * ScreeningStatus
@@ -789,6 +912,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyResponse"];
+                };
+            };
+        };
+    };
+    current_question_api_candidate_interview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateInterviewView"];
+                };
+            };
+        };
+    };
+    start_api_candidate_interview_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateInterviewView"];
+                };
+            };
+        };
+    };
+    answer_api_candidate_interview_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_roles_api_roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleSummary"][];
                 };
             };
         };
@@ -1239,79 +1455,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InterviewRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    current_question_api_candidate_interview_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CandidateInterviewView"];
-                };
-            };
-        };
-    };
-    start_api_candidate_interview_start_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CandidateInterviewView"];
-                };
-            };
-        };
-    };
-    answer_api_candidate_interview_answer_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnswerRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

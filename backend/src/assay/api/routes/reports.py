@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, status
 
-from assay.api.deps import SessionDep
+from assay.api.deps import ReviewerDep, SessionDep
 from assay.api.schemas.reports import DecisionRequest, ReportRead
 from assay.db.models import Report
 from assay.services import reports as reports_service
@@ -36,7 +36,8 @@ async def decide(
     report_id: uuid.UUID,
     body: DecisionRequest,
     session: SessionDep,
+    reviewer: ReviewerDep,
 ) -> Report:
     return await reports_service.decide(
-        session, role_id, candidate_id, report_id, body.decision, body.note
+        session, role_id, candidate_id, report_id, body.decision, body.note, reviewer.email
     )

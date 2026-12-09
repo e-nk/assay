@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, status
 
 from assay.api.deps import RubricGraphDep, SessionDep
-from assay.api.schemas.roles import RevisionRequest, RoleCreate, RoleRead
+from assay.api.schemas.roles import RevisionRequest, RoleCreate, RoleRead, RoleSummary
 from assay.db.models import Role
 from assay.services import roles as roles_service
 
@@ -30,3 +30,8 @@ async def revise_rubric(
     role_id: uuid.UUID, body: RevisionRequest, session: SessionDep, graph: RubricGraphDep
 ) -> Role:
     return await roles_service.revise_rubric(session, graph, role_id, body.feedback)
+
+
+@router.get("", response_model=list[RoleSummary])
+async def list_roles(session: SessionDep) -> list[Role]:
+    return await roles_service.list_roles(session)

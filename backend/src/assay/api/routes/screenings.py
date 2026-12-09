@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import APIRouter, status
 
-from assay.api.deps import SessionDep
+from assay.api.deps import ReviewerDep, SessionDep
 from assay.api.schemas.screenings import (
     ScoreOverride,
     ScreeningQueued,
@@ -52,7 +52,15 @@ async def override_score(
     criterion_id: str,
     body: ScoreOverride,
     session: SessionDep,
+    reviewer: ReviewerDep,
 ) -> ScreeningScore:
     return await screenings_service.override_score(
-        session, role_id, candidate_id, screening_id, criterion_id, body.score, body.note
+        session,
+        role_id,
+        candidate_id,
+        screening_id,
+        criterion_id,
+        body.score,
+        body.note,
+        reviewer.email,
     )

@@ -60,3 +60,7 @@ class NoScreeningYet(Conflict):
 
 class ReportNotFound(NotFound):
     pass
+
+
+class Forbidden(Exception):
+    """Signed in, but not allowed. Maps to 403."""

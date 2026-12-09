@@ -130,10 +130,12 @@ async def decide(
     report_id: uuid.UUID,
     decision: ReviewerDecision,
     note: str,
+    reviewer_email: str,
 ) -> Report:
     report = await get_report(session, role_id, candidate_id, report_id)
     report.decision = decision
     report.decision_note = note
     report.decided_at = datetime.now(UTC)
+    report.decided_by = reviewer_email
     await session.commit()
     return report

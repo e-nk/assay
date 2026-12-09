@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from assay.services.exceptions import Conflict, NotFound, Unauthorized
+from assay.services.exceptions import Conflict, Forbidden, NotFound, Unauthorized
 
 
 async def not_found(request: Request, exc: NotFound) -> JSONResponse:
@@ -16,6 +16,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(NotFound, not_found)
     app.add_exception_handler(Conflict, conflict)
     app.add_exception_handler(Unauthorized, unauthorized)
+    app.add_exception_handler(Forbidden, forbidden)
 
 
 async def unauthorized(request: Request, exc: Unauthorized) -> JSONResponse:
@@ -24,3 +25,7 @@ async def unauthorized(request: Request, exc: Unauthorized) -> JSONResponse:
         content={"detail": str(exc)},
         headers={"WWW-Authenticate": "Bearer"},
     )
+
+
+async def forbidden(request: Request, exc: Forbidden) -> JSONResponse:
+    return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": str(exc)})

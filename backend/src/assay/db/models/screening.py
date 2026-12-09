@@ -69,5 +69,6 @@ class ScreeningScore(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(Text)
     reviewer_score: Mapped[int | None]
     reviewer_note: Mapped[str | None] = mapped_column(Text)
+    reviewed_by: Mapped[str | None] = mapped_column(String(320))
 
     screening: Mapped["Screening"] = relationship(back_populates="scores", lazy="raise")

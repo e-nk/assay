@@ -1,10 +1,28 @@
 import uuid
 from datetime import datetime
-from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from assay.agents.report.schemas import ReportNarrative
 from assay.db.models import Recommendation, ReviewerDecision
+
+
+class ReportCriterion(BaseModel):
+    """One row built by agents.report.combine.combine()."""
+
+    criterion_id: str
+    name: str
+    weight: float
+    screening: int | None
+    screening_overridden: bool
+    interview: float | None
+    final: float | None
+
+
+def _weighted(rows: list[ReportCriterion], values: list[float | int | None]) -> float | None:
+    if not rows or any(v is None for v in values):
+        return None
+    return round(sum(r.weight * v for r, v in zip(rows, values, strict=True)), 2)
 
 
 class ReportRead(BaseModel):
@@ -17,14 +35,27 @@ class ReportRead(BaseModel):
     interview_id: uuid.UUID | None
     overall_score: float | None
     recommendation: Recommendation | None
-    criteria: list[dict[str, Any]]
-    narrative: dict[str, Any] | None
+    criteria: list[ReportCriterion]
+    narrative: ReportNarrative | None
     narrative_error: str | None
     model: str
     decision: ReviewerDecision | None
     decision_note: str | None
     decided_at: datetime | None
+    decided_by: str | None
     created_at: datetime
+
+    @computed_field
+    @property
+    def screening_score(self) -> float | None:
+        """Weighted screening score, reviewer overrides included. None if any is missing."""
+        return _weighted(self.criteria, [r.screening for r in self.criteria])
+
+    @computed_field
+    @property
+    def interview_score(self) -> float | None:
+        """Weighted interview score. None if any criterion has no interview score."""
+        return _weighted(self.criteria, [r.interview for r in self.criteria])
 
 
 class DecisionRequest(BaseModel):

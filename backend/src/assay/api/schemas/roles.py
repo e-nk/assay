@@ -1,9 +1,9 @@
 import uuid
 from datetime import datetime
-from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from assay.agents.rubric.schemas import Rubric
 from assay.db.models import RoleStatus, RubricStatus
 
 
@@ -22,7 +22,7 @@ class RubricRead(BaseModel):
     id: uuid.UUID
     version: int
     status: RubricStatus
-    content: dict[str, Any]
+    content: Rubric
     feedback: str | None
     approved_at: datetime | None
     created_at: datetime
@@ -37,3 +37,12 @@ class RoleRead(BaseModel):
     status: RoleStatus
     created_at: datetime
     rubrics: list[RubricRead]
+
+
+class RoleSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    title: str
+    status: RoleStatus
+    created_at: datetime

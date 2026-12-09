@@ -41,3 +41,4 @@ class Report(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     )
     decision_note: Mapped[str | None] = mapped_column(Text)
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[str | None] = mapped_column(String(320))

@@ -94,3 +94,8 @@ async def revise_rubric(
 
     resume = Command(resume={"action": "revise", "feedback": feedback})
     return await _run_graph(session, graph, role, resume)
+
+
+async def list_roles(session: AsyncSession) -> list[Role]:
+    result = await session.scalars(select(Role).order_by(Role.created_at.desc()))
+    return list(result)

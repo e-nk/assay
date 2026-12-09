@@ -18,6 +18,8 @@ class Settings(BaseSettings):
 
     database_url: PostgresDsn
     test_database_url: PostgresDsn | None = None
+    reviewer_token_secret: SecretStr | None = None
+    reviewer_emails: list[str] = []
 
     anthropic_api_key: SecretStr | None = None
     agent_provider: str = "anthropic"
