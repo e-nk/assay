@@ -64,3 +64,11 @@ class ReportNotFound(NotFound):
 
 class Forbidden(Exception):
     """Signed in, but not allowed. Maps to 403."""
+
+
+class ExampleCVNotFound(NotFound):
+    pass
+
+
+class ExampleCVInProgress(Conflict):
+    pass

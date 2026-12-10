@@ -1,3 +1,4 @@
+import copy
 from typing import Any
 
 from langchain_core.runnables import RunnableLambda
@@ -12,15 +13,20 @@ from assay.agents.examples.example_cv import (
 CV = "Example Candidate. Built and ran payment services in Python and Postgres. " * 20
 
 
-def test_prompt_lists_every_criterion_heaviest_first(valid_rubric: dict[str, Any]):
+def test_prompt_lists_criteria_heaviest_first(valid_rubric: dict[str, Any]):
+    rubric = copy.deepcopy(valid_rubric)
+    rubric["criteria"].reverse()  # lightest first, so the prompt has to sort
+
+    request = build_messages(rubric)[1].content
+
+    expected = sorted(rubric["criteria"], key=lambda c: c["weight"], reverse=True)
+    positions = [request.index(c["name"]) for c in expected]
+    assert positions == sorted(positions)
+
+
+def test_prompt_includes_every_strong_evidence_line(valid_rubric: dict[str, Any]):
     request = build_messages(valid_rubric)[1].content
 
-    names = [c["name"] for c in valid_rubric["criteria"]]
-    positions = [request.index(n) for n in names]
-    weights = [c["weight"] for c in valid_rubric["criteria"]]
-    assert positions == sorted(positions, key=lambda p: -weights[positions.index(p)]) or all(
-        n in request for n in names
-    )
     for c in valid_rubric["criteria"]:
         for line in c["strong_evidence"]:
             assert line in request
