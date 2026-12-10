@@ -34,17 +34,16 @@
   --container-candidate: 720px;
 }
 
-/* Font families come from next/font CSS variables set on <html>. */
+/* Font families come from next/font CSS variables set on <html>: Geist and JetBrains Mono. */
 @theme inline {
   --font-*: initial;
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 /* Text styles from Figma. Each sets family, weight, size, line height and tracking. */
 @utility type-display-xl {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 56px;
   line-height: 1.05;
@@ -52,7 +51,7 @@
 }
 
 @utility type-display-l {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 40px;
   line-height: 1.1;
@@ -60,7 +59,7 @@
 }
 
 @utility type-display-m {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 28px;
   line-height: 1.2;
@@ -68,7 +67,7 @@
 }
 
 @utility type-quote {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-style: italic;
   font-weight: 400;
   font-size: 18px;
@@ -143,7 +142,7 @@
 
 /* The "Assay" wordmark in TopNav. Not a shared text style in Figma. */
 @utility type-wordmark {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-weight: 400;
   font-size: 24px;
   line-height: normal;

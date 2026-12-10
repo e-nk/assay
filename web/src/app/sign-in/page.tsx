@@ -26,9 +26,9 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <main className="flex min-h-screen bg-bg">
       <div className="flex flex-1 flex-col justify-between gap-12 px-6 py-18 lg:pr-24 lg:pl-30">
-        <p className="font-serif text-[28px] leading-none text-ink">Assay</p>
+        <p className="font-sans text-[28px] leading-none text-ink">Assay</p>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex max-w-[604px] flex-col gap-6">
           <p className="type-ui-label text-ink-muted">Reviewer access</p>
           <h1 className="type-display-xl text-ink">Every score comes with the sentence that earned it.</h1>
           <p className="type-ui-body text-ink-muted">
