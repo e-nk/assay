@@ -35,28 +35,38 @@ function BandFigure({ label, value, suffix, strong }: { label: string; value: st
 }
 
 /** Frame 06 sky band. A null score shows a dash, never a zero. */
+function bandNote(report: ReportRead): string | null {
+  if (report.interview_id === null) return "No interview yet: combined scores equal screening scores.";
+  // The interview ran but left some criteria unscored, so its overall score is empty.
+  if (report.interview_score === null) {
+    return "The interview did not score every criterion. Those criteria use the screening score alone.";
+  }
+  return null;
+}
+
 function ScoreBand({ report }: { report: ReportRead }) {
+  const note = bandNote(report);
   return (
     <section aria-label="Report scores" className="bg-band-sky py-8">
-      <Container className="flex flex-wrap items-center gap-16">
-        <BandFigure
-          label="Screening"
-          value={score(report.screening_score, fixedOne)}
-          suffix={`× ${upToTwo.format(report.screening_weight)}`}
-        />
-        <BandFigure
-          label="Interview"
-          value={score(report.interview_score, fixedOne)}
-          suffix={`× ${upToTwo.format(report.interview_weight)}`}
-        />
-        <BandFigure label="Combined" value={score(report.overall_score, fixedOne)} suffix="of 5" strong />
-        <div className="flex flex-col gap-2">
-          <h2 className="type-ui-label text-ink-muted">Recommendation</h2>
-          <Signal kind={report.recommendation ?? "pending"} />
+      <Container className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-16">
+          <BandFigure
+            label="Screening"
+            value={score(report.screening_score, fixedOne)}
+            suffix={`× ${upToTwo.format(report.screening_weight)}`}
+          />
+          <BandFigure
+            label="Interview"
+            value={score(report.interview_score, fixedOne)}
+            suffix={`× ${upToTwo.format(report.interview_weight)}`}
+          />
+          <BandFigure label="Combined" value={score(report.overall_score, fixedOne)} suffix="of 5" strong />
+          <div className="flex flex-col gap-2">
+            <h2 className="type-ui-label text-ink-muted">Recommendation</h2>
+            <Signal kind={report.recommendation ?? "pending"} />
+          </div>
         </div>
-        {report.interview_score === null ? (
-          <p className="basis-full type-ui-small text-ink-muted">No interview yet: combined scores equal screening scores.</p>
-        ) : null}
+        {note ? <p className="type-ui-small text-ink-muted">{note}</p> : null}
       </Container>
     </section>
   );
