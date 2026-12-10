@@ -3,21 +3,21 @@ import { Suspense } from "react";
 import { serverApi } from "@/lib/api/client";
 
 async function ApiStatus() {
-  try {
-    const { data, error } = await serverApi.GET("/api/health");
-
-    if (error || !data) {
-      return <p>API returned an error</p>;
-    }
-
-    return (
-      <p>
-        API {data.status}, environment: {data.environment}
-      </p>
-    );
-  } catch {
+  const result = await serverApi.GET("/api/health").catch(() => null);
+  if (!result) {
     return <p>API unreachable. Is uvicorn running?</p>;
   }
+
+  const { data, error } = result;
+  if (error || !data) {
+    return <p>API returned an error</p>;
+  }
+
+  return (
+    <p>
+      API {data.status}, environment: {data.environment}
+    </p>
+  );
 }
 
 export default function Home() {

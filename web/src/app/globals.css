@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Design tokens from the Figma collection "Assay".
+ * Default colours, radii and type sizes are cleared so only these exist.
+ */
+@theme {
+  --color-*: initial;
+  --color-bg: #ffffff;
+  --color-band-lavender: #e5e6ff;
+  --color-band-sky: #ddefff;
+  --color-surface-muted: #f6f7f9;
+  --color-ink: #14161f;
+  --color-ink-muted: #5b6070;
+  --color-ink-faint: #8c91a1;
+  --color-line: #e4e6ec;
+  --color-accent: #3b3fce;
+  --color-advance: #1f7a4d;
+  --color-hold: #9a6a00;
+  --color-decline: #b4382f;
+  --color-score-empty: #e9eaf0;
+
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --text-*: initial;
+
+  /* Layout widths: max-w-content, w-main, w-side, max-w-candidate */
+  --container-content: 1120px;
+  --container-main: 760px;
+  --container-side: 320px;
+  --container-candidate: 720px;
 }
 
+/* Font families come from next/font CSS variables set on <html>. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-*: initial;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Text styles from Figma. Each sets family, weight, size, line height and tracking. */
+@utility type-display-xl {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 56px;
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+}
+
+@utility type-display-l {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+@utility type-display-m {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+
+@utility type-quote {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@utility type-ui-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.1px;
+}
+
+@utility type-ui-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+@utility type-ui-body-medium {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+@utility type-ui-small {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+@utility type-ui-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+@utility type-mono-data {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+@utility type-mono-big {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+@utility type-mono-small {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* The "Assay" wordmark in TopNav. Not a shared text style in Figma. */
+@utility type-wordmark {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 24px;
+  line-height: normal;
+  letter-spacing: -0.5px;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink type-ui-body;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
