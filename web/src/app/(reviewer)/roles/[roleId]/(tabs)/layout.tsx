@@ -69,6 +69,7 @@ export default function RoleLayout({ children, params }: LayoutProps<"/roles/[ro
               <div className="flex gap-8 pt-5 pb-3.5">
                 <Skeleton className="h-5 w-14" />
                 <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-5 w-24" />
               </div>
               <div aria-hidden className="h-px bg-line" />
             </SkeletonGroup>
