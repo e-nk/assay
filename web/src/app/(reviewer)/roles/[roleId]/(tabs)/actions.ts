@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
+import { API_REJECTED_SIGN_IN } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 
 export type RubricActionState = {
@@ -26,7 +27,7 @@ export async function approveRubric(roleId: string): Promise<RubricActionState> 
   const { data, error, response } = result;
   if (data === undefined) {
     const apiError = toApiError(error, response);
-    if (apiError.status === 401) redirect("/sign-in");
+    if (apiError.status === 401) redirect(API_REJECTED_SIGN_IN);
     refresh();
     return { message: apiError.message };
   }
@@ -57,7 +58,7 @@ export async function reviseRubric(
   const { data, error, response } = result;
   if (data === undefined) {
     const apiError = toApiError(error, response);
-    if (apiError.status === 401) redirect("/sign-in");
+    if (apiError.status === 401) redirect(API_REJECTED_SIGN_IN);
     refresh();
     if (apiError.status >= 500) {
       return { message: "The agent could not draft a new version. The role now shows as Drafting failed." };

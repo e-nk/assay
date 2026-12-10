@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
+import { API_REJECTED_SIGN_IN } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 import { inviteEmail } from "@/lib/email/invite";
 import { sendEmail } from "@/lib/email/resend";
@@ -35,7 +36,7 @@ export async function rescreen({ roleId, candidateId }: Ids): Promise<ActionStat
   refresh();
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     return { message: error.message };
   }
   return { done: Date.now() };
@@ -69,7 +70,7 @@ export async function overrideScore(
   if (!result) return unreachable;
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     if (error.status === 409) refresh();
     return { message: error.status === 422 ? undefined : error.message, fieldErrors: error.fieldErrors };
   }
@@ -109,7 +110,7 @@ export async function createInvite({ roleId, candidateId }: Ids): Promise<Invite
   if (!result) return { message: "Could not reach the API. No invite was created." };
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     return { message: error.message };
   }
   const invite = { token: result.data.invite_token, expiresAt: result.data.expires_at };

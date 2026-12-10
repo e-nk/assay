@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
+import { API_REJECTED_SIGN_IN } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 import type { components } from "@/lib/api/schema";
 
@@ -26,7 +27,7 @@ export async function writeReport(ids: Ids): Promise<ReportActionState> {
   refresh();
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     if (error.status >= 500) return { message: "The agent could not write the report. Try again." };
     return { message: error.message };
   }
@@ -51,7 +52,7 @@ export async function recordDecision(
   if (!result) return { message: "Could not reach the API. The decision was not recorded." };
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     if (error.status === 409) refresh();
     return { message: error.status === 422 ? undefined : error.message, fieldErrors: error.fieldErrors };
   }

@@ -219,9 +219,11 @@ export function InterviewApp() {
   const view = "view" in screen ? (screen.view ?? null) : null;
   return (
     <>
-      <header className="flex h-16 w-full items-center justify-between gap-6 border-b border-line bg-bg px-6 whitespace-nowrap lg:px-16">
-        <Wordmark />
-        {view ? <p className="truncate type-ui-small text-ink-muted">Interview for {view.role_title}</p> : null}
+      <header className="w-full border-b border-line bg-bg">
+        <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between gap-6 px-6 whitespace-nowrap lg:px-0">
+          <Wordmark />
+          {view ? <p className="truncate type-ui-small text-ink-muted">Interview for {view.role_title}</p> : null}
+        </div>
       </header>
       <main className="flex flex-1 flex-col">
         <Body
@@ -298,7 +300,9 @@ function Body({
       return (
         <Column top="pt-40">
           <h1 className="type-display-l text-ink">We couldn’t load your interview</h1>
-          <p className="type-ui-body text-ink-muted">Check your connection, then reload this page.</p>
+          <p className="type-ui-body text-ink-muted">
+            Reload the page to try again. If it keeps happening, contact the person who sent you the invite.
+          </p>
         </Column>
       );
 

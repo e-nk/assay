@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { SignOutButton } from "@/components/ui/SignOutButton";
 import { Wordmark } from "@/components/ui/Wordmark";
 
 type TopNavProps = {
@@ -35,9 +36,7 @@ export function TopNav({ email, signOutAction }: TopNavProps) {
                 <span className="hidden truncate sm:inline">{email}</span>
               </span>
             ) : null}
-            <button type="submit" className="text-ink-muted hover:text-ink">
-              Sign out
-            </button>
+            <SignOutButton />
           </form>
         ) : null}
       </div>

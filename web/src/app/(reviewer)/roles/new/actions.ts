@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
+import { API_REJECTED_SIGN_IN } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 
 export type CreateRoleState = {
@@ -27,7 +28,7 @@ export async function createRole(_prev: CreateRoleState, formData: FormData): Pr
 
   if (result.error || !result.data) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     if (error.status >= 500) {
       return {
         message:

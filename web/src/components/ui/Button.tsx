@@ -15,9 +15,11 @@ const variantClasses: Record<ButtonVariant, string> = {
  */
 export function buttonClasses(variant: ButtonVariant = "primary", className = "") {
   return [
-    "inline-flex items-center rounded-md px-4.5 py-2.5 whitespace-nowrap type-ui-body-medium",
+    "inline-flex items-center gap-2 rounded-md px-4.5 py-2.5 whitespace-nowrap type-ui-body-medium",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
     "disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
+    // A pending button is working, not unavailable: keep it readable and show the spinner.
+    "aria-busy:disabled:cursor-progress aria-busy:disabled:opacity-80",
     variantClasses[variant],
     className,
   ]
@@ -51,7 +53,18 @@ export function Button({
       className={buttonClasses(variant, className)}
       {...rest}
     >
+      {pending ? <Spinner /> : null}
       {pending && pendingLabel ? pendingLabel : children}
     </button>
+  );
+}
+
+/** A 14 px ring in the text colour, shown while a button's request runs. */
+export function Spinner({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-r-transparent ${className}`}
+    />
   );
 }

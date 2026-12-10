@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
+import { API_REJECTED_SIGN_IN } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 
 export type CandidateFormState = {
@@ -32,7 +33,7 @@ export async function addCandidate(
 
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     return { message: error.status === 422 ? undefined : error.message, fieldErrors: error.fieldErrors };
   }
 
@@ -55,7 +56,7 @@ export async function screenAllQueued(roleId: string): Promise<ScreenAllState> {
   refresh();
   if (result.data === undefined) {
     const error = toApiError(result.error, result.response);
-    if (error.status === 401) redirect("/sign-in");
+    if (error.status === 401) redirect(API_REJECTED_SIGN_IN);
     return { message: error.message };
   }
   return {};
