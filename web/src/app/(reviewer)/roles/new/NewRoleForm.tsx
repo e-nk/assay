@@ -8,12 +8,6 @@ import { Field } from "@/components/ui/Field";
 
 import { createRole, type CreateRoleState } from "./actions";
 
-const steps = [
-  "The agent drafts 3 to 7 weighted criteria.",
-  "You approve the rubric or ask for changes.",
-  "Screening starts once it is approved.",
-];
-
 /** Frames 02b (form) and 02c (drafting rubric). */
 export function NewRoleForm() {
   const [state, formAction, pending] = useActionState<CreateRoleState, FormData>(createRole, {});
@@ -31,8 +25,8 @@ export function NewRoleForm() {
   const fieldError = (name: string) => (pending || edited[name] ? undefined : state.fieldErrors?.[name]);
 
   return (
-    <div className="flex flex-col gap-16 py-2 lg:flex-row">
-      <form action={formAction} className="flex w-full max-w-candidate flex-col gap-6" aria-busy={pending}>
+    <form action={formAction} className="overflow-hidden rounded-lg border border-line" aria-busy={pending}>
+      <div className="flex flex-col gap-6 p-6 sm:p-8">
         <Field
           label="Title"
           name="title"
@@ -67,41 +61,27 @@ export function NewRoleForm() {
             {state.message}
           </p>
         ) : null}
-        <div className="flex items-center gap-4">
-          <Button type="submit" pending={pending} pendingLabel="Drafting rubric…">
-            Draft rubric
-          </Button>
-          {pending ? (
-            <p className="type-ui-small text-ink-muted">This takes about 30 seconds. Keep this tab open.</p>
-          ) : (
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line bg-surface-muted px-6 py-4 sm:px-8">
+        {pending ? (
+          <p role="status" className="flex items-center gap-2.5 type-ui-small text-accent">
+            <span aria-hidden className="size-2 animate-pulse bg-accent" />
+            Drafting rubric… about 30 seconds. Keep this tab open.
+          </p>
+        ) : (
+          <span />
+        )}
+        <div className="flex items-center gap-3">
+          {pending ? null : (
             <Link href="/roles" className={buttonClasses("ghost")}>
               Cancel
             </Link>
           )}
+          <Button type="submit" pending={pending} pendingLabel="Drafting…">
+            Draft rubric
+          </Button>
         </div>
-      </form>
-
-      <aside className="flex w-full flex-col gap-3 lg:w-side lg:shrink-0">
-        <div className="flex flex-col gap-2.5 rounded-lg bg-band-lavender p-5">
-          <h2 className="type-ui-label text-ink-muted">What happens next</h2>
-          <ul className="flex flex-col gap-2.5">
-            {steps.map((step) => (
-              <li key={step} className="flex gap-2 type-ui-small">
-                <span aria-hidden className="text-ink-faint">
-                  –
-                </span>
-                <span className="flex-1 text-ink">{step}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        {pending ? (
-          <p role="status" className="flex items-center gap-2.5 pt-2 type-ui-body-medium text-accent">
-            <span aria-hidden className="size-2.5 rounded-full bg-accent" />
-            Drafting rubric v1
-          </p>
-        ) : null}
-      </aside>
-    </div>
+      </div>
+    </form>
   );
 }

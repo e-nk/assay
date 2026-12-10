@@ -43,12 +43,19 @@ function useInvite() {
   return useActions().invite;
 }
 
-export function InviteButton({ disabled }: { disabled?: boolean }) {
+/** With a candidate email the invite is also emailed, so the label says "Send". */
+export function InviteButton({ disabled, block, email }: { disabled?: boolean; block?: boolean; email?: string | null }) {
   const { action, pending } = useInvite();
   return (
-    <form action={action}>
-      <Button type="submit" disabled={disabled} pending={pending} pendingLabel="Creating invite…">
-        Create interview invite
+    <form action={action} className={block ? "w-full" : undefined}>
+      <Button
+        type="submit"
+        disabled={disabled}
+        pending={pending}
+        pendingLabel={email ? "Sending invite…" : "Creating invite…"}
+        className={block ? "w-full justify-center" : undefined}
+      >
+        {email ? "Send interview invite" : "Create interview invite"}
       </Button>
     </form>
   );
@@ -76,7 +83,17 @@ export function InvitePanel() {
   return (
     <section aria-label="Interview invite" className="flex flex-col gap-2.5 rounded-lg bg-band-lavender p-5">
       <h2 className="type-ui-label text-ink-muted">Interview invite</h2>
-      <p className="type-ui-small text-ink">Copy this link now. It is shown once and stored only as a hash.</p>
+      {state.emailedTo ? (
+        <p role="status" className="type-ui-small text-ink">
+          Sent to <span className="font-medium">{state.emailedTo}</span>. The link is also below, shown once.
+        </p>
+      ) : state.emailFailed ? (
+        <p role="alert" className="type-ui-small text-decline">
+          The email didn&apos;t send. Copy this link and send it yourself.
+        </p>
+      ) : (
+        <p className="type-ui-small text-ink">Shown once. Copy it now.</p>
+      )}
       <input
         readOnly
         aria-label="Invite link"
@@ -104,11 +121,28 @@ export function InvitePanel() {
 
 // --- Re-screen ---
 
-export function RescreenButton({ label = "Re-screen", disabled }: { label?: string; disabled?: boolean }) {
+export function RescreenButton({
+  label = "Re-screen",
+  disabled,
+  block,
+  primary,
+}: {
+  label?: string;
+  disabled?: boolean;
+  block?: boolean;
+  primary?: boolean;
+}) {
   const { action, pending } = useActions().rescreen;
   return (
-    <form action={action}>
-      <Button type="submit" variant="secondary" disabled={disabled} pending={pending} pendingLabel="Queuing…">
+    <form action={action} className={block ? "w-full" : undefined}>
+      <Button
+        type="submit"
+        variant={primary ? "primary" : "secondary"}
+        disabled={disabled}
+        pending={pending}
+        pendingLabel="Queuing…"
+        className={block ? "w-full justify-center" : undefined}
+      >
         {label}
       </Button>
     </form>
@@ -170,7 +204,7 @@ export function OverrideControl({ ids, criterionName, current, disabled }: Overr
         }}
         className="self-start type-ui-small text-accent hover:underline"
       >
-        Override score
+        Edit score
       </button>
     );
   }
@@ -180,11 +214,11 @@ export function OverrideControl({ ids, criterionName, current, disabled }: Overr
     <form
       action={action}
       aria-busy={pending}
-      aria-label={`Override score for ${criterionName}`}
+      aria-label={`Edit score for ${criterionName}`}
       className="flex flex-col gap-4 rounded-lg border border-ink bg-bg p-5"
     >
       <fieldset className="flex flex-col gap-4" disabled={pending}>
-        <legend className="type-ui-title text-ink">Override score</legend>
+        <legend className="type-ui-title text-ink">Edit score</legend>
         <div role="radiogroup" aria-label="Score" className="flex gap-2">
           {SCORES.map((n) => (
             <label

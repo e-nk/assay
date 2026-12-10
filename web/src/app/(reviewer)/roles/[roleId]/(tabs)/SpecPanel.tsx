@@ -6,10 +6,9 @@ import { useState } from "react";
 export function SpecPanel({ spec }: { spec: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <section className="flex flex-col gap-2.5 rounded-lg bg-surface-muted p-5">
-      <h2 className="type-ui-label text-ink-faint">Source</h2>
-      <p className="type-ui-title text-ink">Job description</p>
-      <p id="role-spec" className={`whitespace-pre-line type-ui-small text-ink-muted ${open ? "" : "line-clamp-4"}`}>
+    <section aria-label="Job description" className="flex flex-col gap-3 rounded-lg border border-line p-6">
+      <h2 className="type-ui-label text-ink-faint">Job description</h2>
+      <p id="role-spec" className={`whitespace-pre-line type-ui-small text-ink-muted ${open ? "" : "line-clamp-5"}`}>
         {spec}
       </p>
       <button
@@ -17,9 +16,9 @@ export function SpecPanel({ spec }: { spec: string }) {
         aria-expanded={open}
         aria-controls="role-spec"
         onClick={() => setOpen((o) => !o)}
-        className="self-start type-ui-small text-accent hover:underline"
+        className="self-start type-ui-small font-medium text-ink hover:text-accent"
       >
-        {open ? "Show less" : "Read full description"}
+        {open ? "Show less" : "Show all"}
       </button>
     </section>
   );

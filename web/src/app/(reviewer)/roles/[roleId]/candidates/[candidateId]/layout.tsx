@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Container } from "@/components/ui/Container";
-import { countWord, formatDateTime } from "@/lib/format";
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
+import { formatDateTime } from "@/lib/format";
 
-import { getRole, type RoleRead } from "../../data";
+import { getRole } from "../../data";
 import { CandidateSubtitleAndTabs } from "./CandidateHeader";
 import { getCandidate, getLatestReport, getLatestScreening, type ReportRead, type ScreeningRead } from "./data";
 
@@ -36,33 +37,22 @@ function Breadcrumb({ roleId, roleTitle }: { roleId: string; roleTitle?: string 
   );
 }
 
-/** Frame 05: "Screened 4 Dec, 14:20 against rubric v2 · six criteria · every score backed by a quote from the CV". */
-function screeningSubtitle(role: RoleRead | undefined, screening: ScreeningRead | null) {
+/** "Screened 4 Dec, 14:20" once a screening has scores. */
+function screeningSubtitle(screening: ScreeningRead | null) {
   if (!screening || (screening.status !== "completed" && screening.status !== "incomplete")) return undefined;
-  const rubric = role?.rubrics.find((r) => r.id === screening.rubric_id);
-  const allQuoted = screening.scores.every((s) => s.score === null || s.evidence.length > 0);
-  return [
-    `Screened ${formatDateTime(screening.created_at)}${rubric ? ` against rubric v${rubric.version}` : ""}`,
-    `${countWord(screening.scores.length).toLowerCase()} criteria`,
-    allQuoted ? "every score backed by a quote from the CV" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  return `Screened ${formatDateTime(screening.created_at)}`;
 }
 
 const percent = (weight: number) => `${Math.round(weight * 100)}%`;
 
-/** Frame 06 once written; frame 06b before. The weights come only with a report, so 06b names no percentages. */
+/** "Written 4 Dec, 14:20 · screening 40% · interview 60%" once a report exists. */
 function reportSubtitle(report: ReportRead | null) {
-  if (!report) return "Combines the screening and the interview into one recommendation, with checked quotes.";
+  if (!report) return undefined;
   return [
     `Written ${formatDateTime(report.created_at)}`,
     `screening ${percent(report.screening_weight)}`,
     `interview ${percent(report.interview_weight)}`,
-    report.narrative ? "every quote below is checked against the CV or transcript" : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  ].join(" · ");
 }
 
 async function CandidateHeader({ params }: { params: Params }) {
@@ -85,11 +75,26 @@ async function CandidateHeader({ params }: { params: Params }) {
       ) : null}
       <CandidateSubtitleAndTabs
         base={`/roles/${roleId}/candidates/${candidateId}`}
-        screeningSubtitle={"screening" in screeningResult ? screeningSubtitle(role, screeningResult.screening) : undefined}
+        screeningSubtitle={"screening" in screeningResult ? screeningSubtitle(screeningResult.screening) : undefined}
         reportSubtitle={"report" in reportResult ? reportSubtitle(reportResult.report) : undefined}
       />
       <div aria-hidden className="h-px bg-line" />
     </>
+  );
+}
+
+function HeaderSkeleton() {
+  return (
+    <SkeletonGroup label="Loading candidate" className="flex flex-col gap-2">
+      <Skeleton className="h-4 w-72" />
+      <Skeleton className="mt-1 h-11 w-96" />
+      <Skeleton className="h-5 w-56" />
+      <div className="flex gap-8 pt-5 pb-3.5">
+        <Skeleton className="h-5 w-20" />
+        <Skeleton className="h-5 w-14" />
+      </div>
+      <div aria-hidden className="h-px bg-line" />
+    </SkeletonGroup>
   );
 }
 
@@ -98,7 +103,7 @@ export default function CandidateLayout({ children, params }: LayoutProps<"/role
   return (
     <>
       <Container className="flex flex-col gap-2 pt-10">
-        <Suspense fallback={<p className="type-ui-body text-ink-faint">Loading candidate…</p>}>
+        <Suspense fallback={<HeaderSkeleton />}>
           <CandidateHeader params={params} />
         </Suspense>
       </Container>

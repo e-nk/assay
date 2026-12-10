@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
+import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { browserApi, browserApiBaseUrl } from "@/lib/api/client";
 import { toApiError } from "@/lib/api/errors";
@@ -272,7 +273,13 @@ function Body({
     case "loading":
       return (
         <Column top="pt-40">
-          <p className="type-ui-body text-ink-faint">Loading your interview…</p>
+          <SkeletonGroup label="Loading your interview" className="flex flex-col gap-4">
+            <Skeleton className="h-3 w-40" />
+            <Skeleton className="h-9 w-4/5" />
+            <Skeleton className="h-4 w-full" />
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="mt-4 h-48 w-full rounded-md" />
+          </SkeletonGroup>
         </Column>
       );
 

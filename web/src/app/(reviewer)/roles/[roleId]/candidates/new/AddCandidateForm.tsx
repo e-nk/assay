@@ -8,12 +8,6 @@ import { Field } from "@/components/ui/Field";
 
 import { addCandidate, type CandidateFormState } from "../actions";
 
-const notes = [
-  "The candidate joins the table as New.",
-  "Screen all queued scores every new candidate.",
-  "Screening needs an approved rubric.",
-];
-
 /** Frame 04b. */
 export function AddCandidateForm({ roleId }: { roleId: string }) {
   const [state, formAction, pending] = useActionState<CandidateFormState, FormData>(
@@ -43,18 +37,20 @@ export function AddCandidateForm({ roleId }: { roleId: string }) {
   });
 
   return (
-    <div className="flex flex-col gap-16 py-2 lg:flex-row">
-      <form action={formAction} className="flex w-full max-w-candidate flex-col gap-6" aria-busy={pending}>
-        <Field label="Name" required minLength={2} maxLength={200} autoComplete="off" {...bind("name")} />
-        <Field label="Email" hint="Optional" type="email" autoComplete="off" {...bind("email")} />
+    <form action={formAction} className="overflow-hidden rounded-lg border border-line" aria-busy={pending}>
+      <div className="flex flex-col gap-6 p-6 sm:p-8">
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field label="Name" required minLength={2} maxLength={200} autoComplete="off" {...bind("name")} />
+          <Field label="Email" hint="For the interview invite" type="email" autoComplete="off" {...bind("email")} />
+        </div>
         <Field
-          label="CV text"
+          label="CV"
           multiline
           textareaSize="lg"
           required
           minLength={200}
           maxLength={30000}
-          help="At least 200 characters. Remove anything you would not want scored, such as a photo description or date of birth."
+          help="Paste as plain text, at least 200 characters."
           {...bind("cv_text")}
         />
         {state.message && !pending ? (
@@ -62,33 +58,17 @@ export function AddCandidateForm({ roleId }: { roleId: string }) {
             {state.message}
           </p>
         ) : null}
-        <div className="flex items-center gap-4">
-          <Button type="submit" pending={pending} pendingLabel="Adding…">
-            Add candidate
-          </Button>
-          {pending ? null : (
-            <Link href={`/roles/${roleId}/candidates`} className={buttonClasses("ghost")}>
-              Cancel
-            </Link>
-          )}
-        </div>
-      </form>
-
-      <aside className="w-full lg:w-side lg:shrink-0">
-        <div className="flex flex-col gap-2.5 rounded-lg bg-band-lavender p-5">
-          <h2 className="type-ui-label text-ink-muted">After adding</h2>
-          <ul className="flex flex-col gap-2.5">
-            {notes.map((note) => (
-              <li key={note} className="flex gap-2 type-ui-small">
-                <span aria-hidden className="text-ink-faint">
-                  –
-                </span>
-                <span className="flex-1 text-ink">{note}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-    </div>
+      </div>
+      <div className="flex items-center justify-end gap-3 border-t border-line bg-surface-muted px-6 py-4 sm:px-8">
+        {pending ? null : (
+          <Link href={`/roles/${roleId}/candidates`} className={buttonClasses("ghost")}>
+            Cancel
+          </Link>
+        )}
+        <Button type="submit" pending={pending} pendingLabel="Adding…">
+          Add candidate
+        </Button>
+      </div>
+    </form>
   );
 }

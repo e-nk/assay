@@ -11,15 +11,21 @@ type Ids = { roleId: string; candidateId: string };
 type Decision = components["schemas"]["ReviewerDecision"];
 
 /** Frame 06b. POST …/reports runs the model inside the request, so the button stays disabled until it returns. */
-export function WriteReportButton({ ids, disabled }: { ids: Ids; disabled?: boolean }) {
+export function WriteReportButton({ ids, disabled, block }: { ids: Ids; disabled?: boolean; block?: boolean }) {
   const [state, action, pending] = useActionState<ReportActionState>(writeReport.bind(null, ids), {});
   return (
-    <form action={action} className="flex flex-col items-start gap-3">
-      <Button type="submit" pending={pending} pendingLabel="Writing report…" disabled={disabled}>
+    <form action={action} className={`flex flex-col gap-3 ${block ? "items-stretch" : "items-start"}`}>
+      <Button
+        type="submit"
+        pending={pending}
+        pendingLabel="Writing report…"
+        disabled={disabled}
+        className={block ? "w-full justify-center" : undefined}
+      >
         Write report
       </Button>
       {state.message ? (
-        <p role="alert" className="type-ui-body text-decline">
+        <p role="alert" className="type-ui-small text-decline">
           {state.message}
         </p>
       ) : null}
@@ -64,7 +70,7 @@ export function DecisionPanel({
   return (
     <section aria-labelledby="decision-heading" className="flex flex-col gap-4 rounded-lg bg-band-lavender p-6">
       <h2 id="decision-heading" className="type-ui-label text-ink-muted">
-        Your decision
+        Decision
       </h2>
       {state.message ? (
         <p role="alert" className="type-ui-small text-decline">
@@ -75,9 +81,8 @@ export function DecisionPanel({
         <RecordedDecision recorded={recorded} decidedAtLabel={decidedAtLabel} />
       ) : (
         <form action={action} className="flex flex-col gap-4">
-          <p className="type-ui-small text-ink">The recommendation is advice. Your decision is what gets recorded.</p>
           <fieldset
-            className="flex flex-col gap-2"
+            className="grid grid-cols-3 gap-2"
             aria-describedby={decisionError ? "decision-error" : undefined}
             aria-invalid={decisionError ? true : undefined}
           >
@@ -85,7 +90,7 @@ export function DecisionPanel({
             {decisions.map((d) => (
               <label
                 key={d.value}
-                className="flex cursor-pointer items-center gap-2.5 rounded-md border border-line bg-bg px-3.5 py-3 type-ui-body-medium text-ink has-checked:border-[1.5px] has-checked:border-ink has-focus-visible:outline-2 has-focus-visible:outline-accent"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-md border border-line bg-bg px-2 py-3 type-ui-small font-medium text-ink-muted hover:text-ink has-checked:border-ink has-checked:text-ink has-checked:shadow-[inset_0_0_0_0.5px_var(--color-ink)] has-focus-visible:outline-2 has-focus-visible:outline-accent"
               >
                 <input
                   type="radio"
@@ -96,15 +101,12 @@ export function DecisionPanel({
                   onChange={() => setDecision(d.value)}
                   className="peer sr-only"
                 />
-                <span
-                  aria-hidden
-                  className="size-3.5 shrink-0 rounded-full border-[1.5px] border-ink peer-checked:bg-ink"
-                />
+                <span aria-hidden className={`size-2 shrink-0 opacity-40 peer-checked:opacity-100 ${d.mark}`} />
                 {d.label}
               </label>
             ))}
             {decisionError ? (
-              <p id="decision-error" className="type-ui-small text-decline">
+              <p id="decision-error" className="col-span-3 type-ui-small text-decline">
                 {decisionError}
               </p>
             ) : null}
@@ -120,6 +122,7 @@ export function DecisionPanel({
               minLength={3}
               maxLength={2000}
               value={note}
+              placeholder="Why this decision?"
               onChange={(e) => setNote(e.target.value)}
               aria-invalid={noteError ? true : undefined}
               aria-describedby={noteError ? "decision-note-error" : undefined}
@@ -132,7 +135,13 @@ export function DecisionPanel({
             ) : null}
           </div>
           <div>
-            <Button type="submit" pending={pending} pendingLabel="Recording…" disabled={decision === ""}>
+            <Button
+              type="submit"
+              pending={pending}
+              pendingLabel="Recording…"
+              disabled={decision === ""}
+              className="w-full justify-center"
+            >
               Record decision
             </Button>
           </div>

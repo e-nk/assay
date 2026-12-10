@@ -17,7 +17,6 @@ type Props = {
   /** Version of the rubric on screen, or null before the first draft. */
   version: number | null;
   /** "six", for "The agent drafted six criteria…". */
-  criteriaWord: string;
   children: ReactNode;
 };
 
@@ -25,7 +24,7 @@ type Props = {
  * The lavender band above the rubric: review (frame 03), request changes (03b),
  * and the drafting and failed states. Dims the rubric while a new version drafts.
  */
-export function RubricWorkspace({ roleId, status, version, criteriaWord, children }: Props) {
+export function RubricWorkspace({ roleId, status, version, children }: Props) {
   const [approveState, approveAction, approving] = useActionState<RubricActionState>(
     approveRubric.bind(null, roleId),
     {},
@@ -56,16 +55,16 @@ export function RubricWorkspace({ roleId, status, version, criteriaWord, childre
   if (status === "drafting_rubric" && !revising) {
     band = (
       <div className="flex flex-col gap-1">
-        <p className="type-ui-title text-ink">The agent is drafting rubric v{nextVersion}</p>
-        <p className="type-ui-body text-ink-muted">This takes about 30 seconds. The page updates when it is ready.</p>
+        <p className="type-ui-title text-ink">Drafting rubric v{nextVersion}…</p>
+        <p className="type-ui-body text-ink-muted">About 30 seconds.</p>
       </div>
     );
   } else if (status === "rubric_failed") {
     band = (
       <div className="flex flex-col gap-1">
-        <p className="type-ui-title text-decline">The agent could not draft a rubric</p>
+        <p className="type-ui-title text-decline">Couldn’t draft a rubric</p>
         <p className="type-ui-body text-ink-muted">
-          {reviseState.message ?? "This role has no rubric to review. Create the role again to retry."}
+          {reviseState.message ?? "Create the role again to retry."}
         </p>
       </div>
     );
@@ -74,9 +73,6 @@ export function RubricWorkspace({ roleId, status, version, criteriaWord, childre
     band = (
       <div className="flex flex-col gap-4">
         <h2 className="type-ui-title text-ink">Request changes to rubric v{version}</h2>
-        <p className="type-ui-body text-ink-muted">
-          Say what to change. The agent drafts v{nextVersion} from your note and the job description.
-        </p>
         <form action={reviseAction} className="flex w-full max-w-main flex-col gap-4" aria-busy={revising}>
           <Field
             label="What should change?"
@@ -105,7 +101,7 @@ export function RubricWorkspace({ roleId, status, version, criteriaWord, childre
               Send and redraft
             </Button>
             {revising ? (
-              <p className="type-ui-small text-ink-muted">This takes about 30 seconds. Keep this tab open.</p>
+              <p className="type-ui-small text-ink-muted">About 30 seconds.</p>
             ) : (
               <Button variant="ghost" onClick={() => setMode("review")}>
                 Cancel
@@ -120,10 +116,8 @@ export function RubricWorkspace({ roleId, status, version, criteriaWord, childre
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div className="flex flex-col gap-1">
-            <h2 className="type-ui-title text-ink">Rubric v{version} is waiting for your review</h2>
-            <p className="type-ui-body text-ink-muted">
-              The agent drafted {criteriaWord} criteria from the job description. Screening starts once you approve.
-            </p>
+            <h2 className="type-ui-title text-ink">Review rubric v{version}</h2>
+            <p className="type-ui-body text-ink-muted">Approve it to start screening.</p>
           </div>
           <div className="flex gap-3">
             <Button variant="secondary" disabled={approving} onClick={() => setMode("changes")}>

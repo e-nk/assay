@@ -42,18 +42,17 @@ async function Form({ params }: { params: PageProps<"/roles/[roleId]/candidates/
 export default function AddCandidatePage({ params }: PageProps<"/roles/[roleId]/candidates/new">) {
   return (
     <Container>
-      <header className="flex flex-col gap-2 pt-10 pb-8">
-        <Suspense fallback={<p className="type-ui-small text-ink-muted">Roles</p>}>
-          <Breadcrumb params={params} />
+      <div className="mx-auto w-full max-w-candidate">
+        <header className="flex flex-col gap-2 pt-12 pb-8">
+          <Suspense fallback={<p className="type-ui-small text-ink-muted">Roles</p>}>
+            <Breadcrumb params={params} />
+          </Suspense>
+          <h1 className="type-display-m text-ink">Add candidate</h1>
+        </header>
+        <Suspense fallback={null}>
+          <Form params={params} />
         </Suspense>
-        <h1 className="type-display-l text-ink">Add candidate</h1>
-        <p className="type-ui-body text-ink-muted">
-          Paste the CV as plain text. Screening scores it against the approved rubric.
-        </p>
-      </header>
-      <Suspense fallback={null}>
-        <Form params={params} />
-      </Suspense>
+      </div>
     </Container>
   );
 }

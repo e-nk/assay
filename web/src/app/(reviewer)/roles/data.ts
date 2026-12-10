@@ -7,7 +7,7 @@ import { handleReviewerError } from "@/lib/api/reviewer-errors";
 import { reviewerApi } from "@/lib/api/reviewer";
 import type { components } from "@/lib/api/schema";
 
-type RoleSummary = components["schemas"]["RoleSummary"];
+export type RoleSummary = components["schemas"]["RoleSummary"];
 
 export type RolesResult = { roles: RoleSummary[]; error?: never } | { roles?: never; error: ApiError };
 

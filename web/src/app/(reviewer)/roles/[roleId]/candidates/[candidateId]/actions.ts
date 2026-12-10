@@ -1,10 +1,16 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { toApiError } from "@/lib/api/errors";
 import { reviewerApi } from "@/lib/api/reviewer";
+import { inviteEmail } from "@/lib/email/invite";
+import { sendEmail } from "@/lib/email/resend";
+
+import { getRole } from "../../data";
+import { getCandidate } from "./data";
 
 export type ActionState = {
   message?: string;
@@ -75,7 +81,22 @@ export type InviteState = {
   message?: string;
   /** Shown once. Never logged and never put in a URL the server sees. */
   invite?: { token: string; expiresAt: string };
+  /** Where the invite was emailed, when it was. */
+  emailedTo?: string;
+  /** The email didn't go out, so the reviewer sends the link themselves. */
+  emailFailed?: boolean;
 };
+
+/** The app's public origin for links that leave the app. */
+async function appOrigin() {
+  if (process.env.APP_URL) return process.env.APP_URL.replace(/\/$/, "");
+  const h = await headers();
+  const origin = h.get("origin");
+  if (origin) return origin;
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  const proto = h.get("x-forwarded-proto") ?? "https";
+  return `${proto}://${host}`;
+}
 
 /** POST …/candidates/{candidate_id}/interviews: a one-time invite token. */
 export async function createInvite({ roleId, candidateId }: Ids): Promise<InviteState> {
@@ -91,5 +112,20 @@ export async function createInvite({ roleId, candidateId }: Ids): Promise<Invite
     if (error.status === 401) redirect("/sign-in");
     return { message: error.message };
   }
-  return { invite: { token: result.data.invite_token, expiresAt: result.data.expires_at } };
+  const invite = { token: result.data.invite_token, expiresAt: result.data.expires_at };
+
+  const [candidateResult, roleResult] = await Promise.all([getCandidate(roleId, candidateId), getRole(roleId)]);
+  const candidate = "candidate" in candidateResult ? candidateResult.candidate : null;
+  if (!candidate?.email) return { invite };
+
+  const email = inviteEmail({
+    candidateName: candidate.name,
+    roleTitle: roleResult.role?.title ?? "the role",
+    // The token stays in the fragment, so no server logs the link's token.
+    link: `${await appOrigin()}/interview#${invite.token}`,
+    expiresAt: invite.expiresAt,
+  });
+  const sent = await sendEmail({ to: candidate.email, ...email, idempotencyKey: `interview-invite/${result.data.id}` });
+  // The reason stays server-side and unlogged; the reviewer only needs to know to send the link.
+  return sent.ok ? { invite, emailedTo: candidate.email } : { invite, emailFailed: true };
 }
