@@ -21,3 +21,8 @@ const words =["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eigh
 export function countWord(n: number): string {
   return words[n] ?? String(n);
 }
+
+/** "4 Dec, 14:20", with the year when it is not the current year. */
+export function formatDateTime(iso: string, now: Date = new Date()): string {
+  return `${formatShortDate(iso, now)}, ${time.format(new Date(iso))}`;
+}

@@ -723,6 +723,16 @@ export interface components {
              * @description Weighted interview score. None if any criterion has no interview score.
              */
             readonly interview_score: number | null;
+            /**
+             * Screening Weight
+             * @description Share of each criterion's combined score that comes from screening.
+             */
+            readonly screening_weight: number;
+            /**
+             * Interview Weight
+             * @description Share of each criterion's combined score that comes from the interview.
+             */
+            readonly interview_weight: number;
         };
         /**
          * ReviewerDecision

@@ -1,4 +1,5 @@
 const CELLS = [1, 2, 3, 4, 5] as const;
+const oneDecimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
 type ScoreBarProps = {
   /** A score from 1 to 5, or null when there is none. */
@@ -13,7 +14,7 @@ type ScoreBarProps = {
 export function ScoreBar({ score, className = "" }: ScoreBarProps) {
   const hasScore = typeof score === "number" && Number.isFinite(score);
   const filled = hasScore ? Math.round(score) : 0;
-  const label = hasScore ? `${score} out of 5` : "No score";
+  const label = hasScore ? `${oneDecimal.format(score)} out of 5` : "No score";
 
   return (
     <span role="img" aria-label={label} className={`inline-flex items-center gap-2.5 ${className}`}>
@@ -26,7 +27,7 @@ export function ScoreBar({ score, className = "" }: ScoreBarProps) {
         ))}
       </span>
       <span aria-hidden className={`type-mono-data ${hasScore ? "text-ink" : "text-ink-faint"}`}>
-        {hasScore ? `${score}/5` : "—"}
+        {hasScore ? `${oneDecimal.format(score)}/5` : "—"}
       </span>
     </span>
   );

@@ -2259,6 +2259,18 @@
             "title": "Interview Score",
             "description": "Weighted interview score. None if any criterion has no interview score.",
             "readOnly": true
+          },
+          "screening_weight": {
+            "type": "number",
+            "title": "Screening Weight",
+            "description": "Share of each criterion's combined score that comes from screening.",
+            "readOnly": true
+          },
+          "interview_weight": {
+            "type": "number",
+            "title": "Interview Weight",
+            "description": "Share of each criterion's combined score that comes from the interview.",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -2280,7 +2292,9 @@
           "decided_by",
           "created_at",
           "screening_score",
-          "interview_score"
+          "interview_score",
+          "screening_weight",
+          "interview_weight"
         ],
         "title": "ReportRead"
       },

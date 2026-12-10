@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { Container } from "@/components/ui/Container";
 import { formatShortDate } from "@/lib/format";
 
-import { getRole } from "./data";
-import { RoleTabs } from "./RoleTabs";
+import { getRole } from "../data";
+import { RoleTabs } from "../RoleTabs";
 
 function Breadcrumb({ title }: { title?: string }) {
   return (

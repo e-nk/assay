@@ -82,7 +82,7 @@ export function RubricWorkspace({ roleId, status, version, criteriaWord, childre
             label="What should change?"
             name="feedback"
             multiline
-            compact
+            textareaSize="sm"
             required
             minLength={5}
             maxLength={2000}

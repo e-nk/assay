@@ -4,7 +4,7 @@ import { AutoRefresh } from "@/components/ui/AutoRefresh";
 import { Container } from "@/components/ui/Container";
 import { countWord, formatDayOrTime } from "@/lib/format";
 
-import { getRole, rubricsNewestFirst, type RoleRead, type RubricRead } from "./data";
+import { getRole, rubricsNewestFirst, type RoleRead, type RubricRead } from "../data";
 import { RubricWorkspace } from "./RubricWorkspace";
 import { SpecPanel } from "./SpecPanel";
 

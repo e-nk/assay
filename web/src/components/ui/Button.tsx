@@ -4,9 +4,9 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-ink text-bg",
-  secondary: "border border-line bg-bg text-ink",
+  secondary: "ring-1 ring-line ring-inset bg-bg text-ink",
   ghost: "text-ink",
-  danger: "border border-line bg-bg text-decline",
+  danger: "ring-1 ring-line ring-inset bg-bg text-decline",
 };
 
 /**
