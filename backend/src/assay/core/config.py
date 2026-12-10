@@ -1,7 +1,7 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import PostgresDsn, SecretStr
+from pydantic import PostgresDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,20 @@ class Settings(BaseSettings):
     screener_prompt_version: str = "v1"
     structured_output_method: Literal["function_calling", "json_schema"] = "function_calling"
     cors_origins: list[str] = ["http://localhost:3000"]
+
+    @field_validator("database_url", "test_database_url", mode="before")
+    @classmethod
+    def use_asyncpg_driver(cls, value: Any) -> Any:
+        """Accept the plain URL hosts provide (postgres:// or postgresql://).
+
+        SQLAlchemy needs the asyncpg driver in the scheme. Railway, Heroku and most
+        managed databases hand out the plain form, so normalise it here.
+        """
+        if isinstance(value, str):
+            for prefix in ("postgres://", "postgresql://"):
+                if value.startswith(prefix):
+                    return "postgresql+asyncpg://" + value.removeprefix(prefix)
+        return value
 
     @property
     def psycopg_database_url(self) -> str:
