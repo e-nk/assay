@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
+import { Wordmark } from "@/components/ui/Wordmark";
 import { browserApi, browserApiBaseUrl } from "@/lib/api/client";
 import { toApiError } from "@/lib/api/errors";
 import type { components } from "@/lib/api/schema";
@@ -219,7 +220,7 @@ export function InterviewApp() {
   return (
     <>
       <header className="flex h-16 w-full items-center justify-between gap-6 border-b border-line bg-bg px-6 whitespace-nowrap lg:px-16">
-        <span className="type-wordmark text-ink">Assay</span>
+        <Wordmark />
         {view ? <p className="truncate type-ui-small text-ink-muted">Interview for {view.role_title}</p> : null}
       </header>
       <main className="flex flex-1 flex-col">

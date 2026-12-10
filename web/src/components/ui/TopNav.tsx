@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Wordmark } from "@/components/ui/Wordmark";
+
 type TopNavProps = {
   /** The signed-in reviewer's email. */
   email?: string | null;
@@ -13,8 +15,8 @@ export function TopNav({ email, signOutAction }: TopNavProps) {
     <header className="w-full border-b border-line bg-bg">
       <div className="mx-auto flex h-16 w-full max-w-content items-center justify-between gap-6 px-6 whitespace-nowrap lg:px-0">
         <nav aria-label="Main" className="flex items-center gap-8 text-ink">
-          <Link href="/roles" className="type-wordmark">
-            Assay
+          <Link href="/roles" aria-label="Assay, roles">
+            <Wordmark />
           </Link>
           <Link href="/roles" className="type-ui-body-medium text-ink-muted hover:text-ink">
             Roles

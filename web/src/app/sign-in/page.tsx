@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { signIn } from "@/auth";
+import { Wordmark } from "@/components/ui/Wordmark";
 
 import { SignInButton } from "./SignInButton";
 
@@ -27,7 +28,7 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <header className="mx-auto flex h-16 w-full max-w-content items-center px-6 lg:px-0">
-        <span className="type-wordmark text-ink">Assay</span>
+        <Wordmark />
       </header>
 
       <main className="mx-auto grid w-full max-w-content flex-1 items-center gap-16 px-6 py-16 lg:grid-cols-[minmax(0,1fr)_520px] lg:px-0">
