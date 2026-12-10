@@ -19,9 +19,7 @@ export default function ReviewerLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<TopNav />}>
         <NavWithAccount />
       </Suspense>
-      <main className="flex-1 px-6 pb-24 lg:px-0">
-        <div className="mx-auto w-full max-w-content">{children}</div>
-      </main>
+      <main className="flex-1 pb-24">{children}</main>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { RubricStatus } from "@/components/reviewer/RubricStatus";
 import { buttonClasses } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
 import { countWord, formatShortDate } from "@/lib/format";
 
 import { getRoles } from "./data";
@@ -90,7 +91,7 @@ async function RolesTable() {
 
 export default function RolesPage() {
   return (
-    <>
+    <Container>
       <header className="flex items-end justify-between gap-6 py-14">
         <div className="flex flex-col gap-2">
           <h1 className="type-display-l text-ink">Roles</h1>
@@ -107,6 +108,6 @@ export default function RolesPage() {
           <RolesTable />
         </Suspense>
       </div>
-    </>
+    </Container>
   );
 }

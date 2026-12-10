@@ -8,6 +8,8 @@ type BaseProps = {
   error?: string;
   /** Show the counter only once the length reaches this many characters. Defaults to always. */
   counterFrom?: number;
+  /** Textarea only: 120 px tall (frame 03b) instead of 260 px (frame 02b). */
+  compact?: boolean;
 };
 
 type InputFieldProps = BaseProps & { multiline?: false } & InputHTMLAttributes<HTMLInputElement>;
@@ -33,7 +35,7 @@ const controlClasses = [
  */
 export function Field(props: FieldProps) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `multiline` must not reach the DOM
-  const { label, error, counterFrom, id: idProp, className = "", multiline, ...rest } = props;
+  const { label, error, counterFrom, compact, id: idProp, className = "", multiline, ...rest } = props;
   const autoId = useId();
   const id = idProp ?? autoId;
   const errorId = `${id}-error`;
@@ -68,7 +70,7 @@ export function Field(props: FieldProps) {
         <textarea
           {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
           {...shared}
-          className={`h-65 resize-y ${shared.className}`}
+          className={`${compact ? "h-30" : "h-65"} resize-y ${shared.className}`}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => {
             setUncontrolledCount(charCount(e.target.value));
             (rest as TextareaHTMLAttributes<HTMLTextAreaElement>).onChange?.(e);
