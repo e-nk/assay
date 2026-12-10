@@ -19,10 +19,17 @@ type Screen =
   | { kind: "start"; view: View } // 07a
   | { kind: "question"; view: View; question: Question } // 07
   | { kind: "waiting"; view: View; question: Question; steps: string[] } // 07b
-  | { kind: "complete"; view: View } // 08
+  // 07b without a question: another tab's answer is mid-run. `at` makes each re-fetch a new state.
+  | { kind: "pending"; view: View; at: number }
+  | { kind: "complete"; view?: View } // 08; no view when opened from a #complete link
   | { kind: "failed"; view: View }; // 07c
 
 const ANSWER_MAX = 5000;
+/** While an in-progress view has no question: re-fetch this often, and give up after this long. */
+const PENDING_POLL_MS = 2000;
+const PENDING_LIMIT_MS = 30_000;
+/** The fragment once the interview is over, so a refresh shows 08 without the spent token. */
+const COMPLETE_FRAGMENT = "complete";
 const COUNTER_FROM = 4500;
 
 /** The first three `progress` steps, in order, with their 07b labels. */
@@ -64,19 +71,33 @@ export function InterviewApp() {
   const [starting, setStarting] = useState(false);
   const tokenRef = useRef<string>("");
   const abortRef = useRef<AbortController | null>(null);
+  const pendingSinceRef = useRef<number | null>(null);
 
   const route = useCallback((view: View) => {
+    if (view.status !== "in_progress" || view.question) pendingSinceRef.current = null;
     switch (view.status) {
       case "invited":
         setScreen({ kind: "start", view });
         break;
-      case "in_progress":
-        // An in-progress interview always has a pending question; without one it cannot go on.
-        setScreen(view.question ? { kind: "question", view, question: view.question } : { kind: "failed", view });
+      case "in_progress": {
+        if (view.question) {
+          setScreen({ kind: "question", view, question: view.question });
+          break;
+        }
+        // No question yet: usually another tab's answer is still streaming. Wait, then give up.
+        const now = Date.now();
+        pendingSinceRef.current ??= now;
+        if (now - pendingSinceRef.current >= PENDING_LIMIT_MS) {
+          pendingSinceRef.current = null;
+          setScreen({ kind: "failed", view });
+        } else {
+          setScreen({ kind: "pending", view, at: now });
+        }
         break;
+      }
       case "completed":
-        // The token is spent. Drop it from the address bar and history.
-        window.history.replaceState(null, "", window.location.pathname);
+        // The token is spent. Swap it for #complete so a refresh still shows 08.
+        window.history.replaceState(null, "", `${window.location.pathname}#${COMPLETE_FRAGMENT}`);
         setScreen({ kind: "complete", view });
         break;
       case "failed":
@@ -97,7 +118,13 @@ export function InterviewApp() {
   }, [route]);
 
   useEffect(() => {
-    tokenRef.current = window.location.hash.slice(1);
+    const fragment = window.location.hash.slice(1);
+    if (fragment === COMPLETE_FRAGMENT) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the fragment is only readable after mount
+      setScreen({ kind: "complete" });
+      return;
+    }
+    tokenRef.current = fragment;
     if (!tokenRef.current) {
       setScreen({ kind: "invalid" });
       return;
@@ -105,6 +132,13 @@ export function InterviewApp() {
     void load();
     return () => abortRef.current?.abort();
   }, [load]);
+
+  // Re-fetch while waiting for another tab's answer to produce the next question.
+  useEffect(() => {
+    if (screen.kind !== "pending") return;
+    const timer = setTimeout(() => void load(), PENDING_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [screen, load]);
 
   async function start() {
     setStarting(true);
@@ -180,7 +214,7 @@ export function InterviewApp() {
     }
   }
 
-  const view = "view" in screen ? screen.view : null;
+  const view = "view" in screen ? (screen.view ?? null) : null;
   return (
     <>
       <header className="flex h-16 w-full items-center justify-between gap-6 border-b border-line bg-bg px-6 whitespace-nowrap lg:px-16">
@@ -314,11 +348,20 @@ function Body({
       );
     }
 
+    case "pending":
+      return (
+        <Column top="pt-18">
+          <Waiting steps={[]} />
+        </Column>
+      );
+
     case "complete":
       return (
         <Column top="pt-40">
           <p className="type-ui-label text-ink-muted">Interview complete</p>
-          <h1 className="type-display-xl text-ink">Thank you, {firstName(screen.view.candidate_name)}.</h1>
+          <h1 className="type-display-xl text-ink">
+            {screen.view ? `Thank you, ${firstName(screen.view.candidate_name)}.` : "Thank you."}
+          </h1>
           <p className="type-ui-body text-ink-muted">
             Your answers are with the hiring team. They review every interview themselves and will contact you directly
             about next steps.
