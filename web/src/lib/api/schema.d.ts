@@ -349,6 +349,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/roles/{role_id}/example-cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Example */
+        get: operations["read_example_api_roles__role_id__example_cv_get"];
+        put?: never;
+        /** Create Example */
+        post: operations["create_example_api_roles__role_id__example_cv_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -478,6 +496,58 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** ExampleCVRead */
+        ExampleCVRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rubric Id
+             * Format: uuid
+             */
+            rubric_id: string;
+            status: components["schemas"]["ExampleCVStatus"];
+            /** Cv Text */
+            cv_text: string | null;
+            /** Scores */
+            scores: components["schemas"]["ExampleCVScore"][];
+            /** Overall Score */
+            overall_score: number | null;
+            /** Model */
+            model: string;
+            /** Error */
+            error: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Weak Criteria
+             * @description Criteria that scored below EXPECTED_MIN, or not at all, on a completed example.
+             */
+            readonly weak_criteria: string[];
+        };
+        /** ExampleCVScore */
+        ExampleCVScore: {
+            /** Criterion Id */
+            criterion_id: string;
+            /** Score */
+            score: number | null;
+            /** Evidence */
+            evidence: string[];
+            /** Reasoning */
+            reasoning: string;
+            /** Error */
+            error: string | null;
+        };
+        /**
+         * ExampleCVStatus
+         * @enum {string}
+         */
+        ExampleCVStatus: "queued" | "running" | "completed" | "failed";
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1713,6 +1783,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_example_api_roles__role_id__example_cv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExampleCVRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_example_api_roles__role_id__example_cv_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExampleCVRead"];
                 };
             };
             /** @description Validation Error */
