@@ -29,3 +29,9 @@ node_modules/
 
 # Real CVs used for evals: never committed
 evals/private/
+
+# Claude Code files, at any depth: kept local, never committed
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+AGENTS.md
