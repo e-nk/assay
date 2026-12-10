@@ -3,6 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field
 
+from assay.agents.report.combine import INTERVIEW_WEIGHT, SCREENING_WEIGHT
 from assay.agents.report.schemas import ReportNarrative
 from assay.db.models import Recommendation, ReviewerDecision
 
@@ -56,6 +57,18 @@ class ReportRead(BaseModel):
     def interview_score(self) -> float | None:
         """Weighted interview score. None if any criterion has no interview score."""
         return _weighted(self.criteria, [r.interview for r in self.criteria])
+
+    @computed_field
+    @property
+    def screening_weight(self) -> float:
+        """Share of each criterion's combined score that comes from screening."""
+        return SCREENING_WEIGHT
+
+    @computed_field
+    @property
+    def interview_weight(self) -> float:
+        """Share of each criterion's combined score that comes from the interview."""
+        return INTERVIEW_WEIGHT
 
 
 class DecisionRequest(BaseModel):
